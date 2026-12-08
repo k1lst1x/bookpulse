@@ -81,7 +81,7 @@ export const App: React.FC = () => {
 
   if (!snapshot) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-50 dark:bg-[#0B0D13] text-slate-600 dark:text-slate-400 text-sm">
+      <div className="min-h-screen flex items-center justify-center bg-[#F6F8FB] dark:bg-[#090D12] text-slate-600 dark:text-slate-400 text-sm">
         Loading BookPulse workspace...
       </div>
     );

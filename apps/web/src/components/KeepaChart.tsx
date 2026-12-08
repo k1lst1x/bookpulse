@@ -286,15 +286,15 @@ export const KeepaChart: React.FC<{ product: BookProduct }> = ({ product }) => {
               y={p1Top}
               width={plotW}
               height={p1H}
-              fill={isDark ? '#11141D' : '#fcfcfd'}
-              stroke={isDark ? '#252B3D' : '#e2e8f0'}
+              fill={isDark ? '#0D1117' : '#fcfcfd'}
+              stroke={isDark ? '#1E2736' : '#e2e8f0'}
             />
             {[0, 0.25, 0.5, 0.75, 1].map((t) => {
               const y = p1Top + p1H * (1 - t);
               const val = Math.round(priceBounds.min + (priceBounds.max - priceBounds.min) * t);
               return (
                 <g key={t}>
-                  <line x1={padL} y1={y} x2={padL + plotW} y2={y} stroke={isDark ? '#1C202E' : '#f1f5f9'} />
+                  <line x1={padL} y1={y} x2={padL + plotW} y2={y} stroke={isDark ? '#171E2B' : '#f1f5f9'} />
                   <text x={padL - 6} y={y + 4} textAnchor="end" fontSize="10" fill={isDark ? '#94a3b8' : '#64748b'}>
                     ${Math.round(val / 100)}
                   </text>
@@ -333,15 +333,15 @@ export const KeepaChart: React.FC<{ product: BookProduct }> = ({ product }) => {
               y={p2Top}
               width={plotW}
               height={p2H}
-              fill={isDark ? '#11141D' : '#fcfcfd'}
-              stroke={isDark ? '#252B3D' : '#e2e8f0'}
+              fill={isDark ? '#0D1117' : '#fcfcfd'}
+              stroke={isDark ? '#1E2736' : '#e2e8f0'}
             />
             {[0, 0.5, 1].map((t) => {
               const y = p2Top + p2H * (1 - t);
               const val = Math.round(rankBounds.min + (rankBounds.max - rankBounds.min) * t);
               return (
                 <g key={t}>
-                  <line x1={padL} y1={y} x2={padL + plotW} y2={y} stroke={isDark ? '#1C202E' : '#f1f5f9'} />
+                  <line x1={padL} y1={y} x2={padL + plotW} y2={y} stroke={isDark ? '#171E2B' : '#f1f5f9'} />
                   <text x={padL - 6} y={y + 4} textAnchor="end" fontSize="10" fill={isDark ? '#94a3b8' : '#64748b'}>
                     {val >= 1000 ? `${Math.round(val / 1000)}k` : val}
                   </text>
@@ -366,15 +366,15 @@ export const KeepaChart: React.FC<{ product: BookProduct }> = ({ product }) => {
               y={p3Top}
               width={plotW}
               height={p3H}
-              fill={isDark ? '#11141D' : '#fcfcfd'}
-              stroke={isDark ? '#252B3D' : '#e2e8f0'}
+              fill={isDark ? '#0D1117' : '#fcfcfd'}
+              stroke={isDark ? '#1E2736' : '#e2e8f0'}
             />
             {[0, 0.5, 1].map((t) => {
               const y = p3Top + p3H * (1 - t);
               const val = Math.round(countBounds.max * t);
               return (
                 <g key={t}>
-                  <line x1={padL} y1={y} x2={padL + plotW} y2={y} stroke={isDark ? '#1C202E' : '#f1f5f9'} />
+                  <line x1={padL} y1={y} x2={padL + plotW} y2={y} stroke={isDark ? '#171E2B' : '#f1f5f9'} />
                   <text x={padL - 6} y={y + 4} textAnchor="end" fontSize="10" fill={isDark ? '#94a3b8' : '#64748b'}>
                     {val}
                   </text>
@@ -419,7 +419,7 @@ export const KeepaChart: React.FC<{ product: BookProduct }> = ({ product }) => {
                 y1={p1Top}
                 x2={hoverX}
                 y2={p3Top + p3H}
-                stroke="#818cf8"
+                stroke="#38bdf8"
                 strokeWidth={1}
                 strokeDasharray="3 3"
               />
