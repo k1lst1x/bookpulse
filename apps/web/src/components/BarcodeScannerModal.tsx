@@ -98,17 +98,22 @@ export const BarcodeScannerModal: React.FC<BarcodeScannerModalProps> = ({
   ].filter((x) => Boolean(x.book));
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4">
-      <div className="bg-white rounded-2xl max-w-lg w-full shadow-2xl border border-slate-200 overflow-hidden">
-        <div className="flex items-center justify-between px-5 py-3.5 border-b border-slate-100">
-          <div className="flex items-center gap-2 font-semibold text-slate-900">
-            <Camera className="h-5 w-5 text-brand-600" />
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label="Barcode / ISBN / ASIN Scanner"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 dark:bg-black/75 backdrop-blur-xs p-4"
+    >
+      <div className="bg-white dark:bg-[#161923] rounded-2xl max-w-lg w-full shadow-2xl border border-slate-200 dark:border-[#2A3044] overflow-hidden">
+        <div className="flex items-center justify-between px-5 py-3.5 border-b border-slate-100 dark:border-[#232838]">
+          <div className="flex items-center gap-2 font-semibold text-slate-900 dark:text-slate-100">
+            <Camera className="h-5 w-5 text-brand-600 dark:text-indigo-400" />
             Barcode / ISBN / ASIN Scanner
           </div>
           <button
             aria-label="Close scanner"
             onClick={onClose}
-            className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100"
+            className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 dark:hover:text-slate-200 dark:hover:bg-[#1C202E]"
           >
             <X className="h-5 w-5" />
           </button>
@@ -141,18 +146,18 @@ export const BarcodeScannerModal: React.FC<BarcodeScannerModalProps> = ({
               value={manualCode}
               onChange={(e) => setManualCode(e.target.value)}
               placeholder="Enter or paste ISBN-13, ISBN-10, ASIN..."
-              className="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-brand-600 focus:outline-none"
+              className="flex-1 bp-input px-3 py-2 text-sm"
             />
             <button
               type="submit"
-              className="px-4 py-2 rounded-xl bg-brand-600 text-white text-sm font-semibold hover:bg-brand-700"
+              className="px-4 py-2 rounded-xl bg-brand-600 dark:bg-indigo-500 text-white text-sm font-semibold hover:bg-brand-700 dark:hover:bg-indigo-400"
             >
               Scan
             </button>
           </form>
 
           <div>
-            <div className="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">
+            <div className="text-xs font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-2">
               Quick Demo Barcode Presets
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -163,11 +168,11 @@ export const BarcodeScannerModal: React.FC<BarcodeScannerModalProps> = ({
                     onDetected(book.isbn13);
                     onClose();
                   }}
-                  className="text-left rounded-xl border border-slate-200 p-2.5 hover:border-brand-500 hover:bg-brand-50/40 transition-colors"
+                  className="text-left rounded-xl border border-slate-200 dark:border-[#262C3F] dark:bg-[#11141D] p-2.5 hover:border-brand-500 dark:hover:border-indigo-400 hover:bg-brand-50/40 dark:hover:bg-indigo-500/10 transition-colors"
                 >
-                  <div className="text-xs font-semibold text-brand-700">{label}</div>
-                  <div className="text-xs text-slate-700 truncate">{book.title}</div>
-                  <div className="text-[11px] font-mono text-slate-400">{book.isbn13}</div>
+                  <div className="text-xs font-semibold text-brand-700 dark:text-indigo-300">{label}</div>
+                  <div className="text-xs text-slate-700 dark:text-slate-200 truncate">{book.title}</div>
+                  <div className="text-[11px] font-mono text-slate-400 dark:text-slate-500">{book.isbn13}</div>
                 </button>
               ))}
             </div>

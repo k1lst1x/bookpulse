@@ -1,6 +1,6 @@
 import {
   BOOK_CATEGORIES,
-  calculateBookFees,
+  computeDashboardSummary,
   computeSeriesStat,
   evaluateTriggers,
   queryDeals,
@@ -8,6 +8,7 @@ import {
   repriceInventoryItem,
   resolveProductByQuery,
   solveFloorPriceForMinPayout,
+  syncInventoryHealthTags,
   type AppSettings,
   type BookProduct,
   type DashboardTask,
@@ -74,98 +75,24 @@ export class BookPulseService {
   }
 
   getDashboardSummary() {
-    const { inventory, soldToday, settings, refundClaims, tasks } = this.store.getState();
-    const active = inventory.filter((i) => i.status === 'ACTIVE');
-    const reserved = inventory.reduce((s, i) => s + i.qtyReserved, 0);
-    const inbound = inventory.reduce((s, i) => s + i.qtyInbound, 0);
-    const availableUnits = inventory.reduce((s, i) => s + i.qtyAvailable, 0);
-    const totalUnits = Math.max(1, availableUnits + reserved + inbound);
-
-    let totalPriceCents = 0;
-    let totalPayoutCents = 0;
-    let buyBoxWins = 0;
-    let belowPayoutCount = 0;
-    let highPriceErrors = 0;
-    let suppressedCount = 0;
-    let manualLocks = 0;
-
-    const ageBuckets = { '0-30d': 0, '31-90d': 0, '91-180d': 0, '181-365d': 0, '365d+': 0 };
-    const asrBuckets = { '<50k': 0, '50k-200k': 0, '200k-600k': 0, '600k-1.5M': 0, '>1.5M': 0 };
-
-    for (const item of active) {
-      const qty = Math.max(1, item.qtyAvailable + item.qtyReserved);
-      const fees = calculateBookFees({
-        salePriceCents: item.currentPriceCents,
-        buyCostCents: item.buyCostCents,
-        weightOz: item.weightOz,
-        channel: item.channel,
-        settings,
-      });
-      totalPriceCents += item.currentPriceCents * qty;
-      totalPayoutCents += fees.netPayoutCents * qty;
-
-      if (item.holdsBuyBox) buyBoxWins++;
-      if (fees.netPayoutCents < settings.globalPayoutLimitCents) belowPayoutCount++;
-      if (item.currentPriceCents > item.maxPriceCents) highPriceErrors++;
-      if (item.tags.includes('SUPPRESSED_BUY_BOX')) suppressedCount++;
-      if (item.manualPriceLock) manualLocks++;
-
-      if (item.ageDays <= 30) ageBuckets['0-30d'] += qty;
-      else if (item.ageDays <= 90) ageBuckets['31-90d'] += qty;
-      else if (item.ageDays <= 180) ageBuckets['91-180d'] += qty;
-      else if (item.ageDays <= 365) ageBuckets['181-365d'] += qty;
-      else ageBuckets['365d+'] += qty;
-
-      if (item.asr6m < 50_000) asrBuckets['<50k'] += qty;
-      else if (item.asr6m < 200_000) asrBuckets['50k-200k'] += qty;
-      else if (item.asr6m < 600_000) asrBuckets['200k-600k'] += qty;
-      else if (item.asr6m < 1_500_000) asrBuckets['600k-1.5M'] += qty;
-      else asrBuckets['>1.5M'] += qty;
-    }
-
-    const totalSkus = Math.max(1, active.length);
-    const activeUnitCount = availableUnits + reserved;
-    const todayRevenueCents = soldToday.reduce((s, r) => s + r.soldPriceCents, 0);
-    const todayProfitCents = soldToday.reduce((s, r) => s + r.netProfitCents, 0);
-    const recoverableCents = refundClaims
-      .filter((c) => c.status !== 'RECOVERED')
-      .reduce((s, c) => s + c.estimatedRecoveryCents, 0);
-
-    return {
-      inventoryUnits: {
-        active: availableUnits,
-        reserved,
-        inbound,
-        total: availableUnits + reserved + inbound,
-        activePct: Math.round((availableUnits / totalUnits) * 100),
-        reservedPct: Math.round((reserved / totalUnits) * 100),
-        inboundPct: Math.round((inbound / totalUnits) * 100),
-      },
-      financials: {
-        totalPriceCents,
-        totalPayoutCents,
-        avgPriceCents: activeUnitCount > 0 ? Math.round(totalPriceCents / activeUnitCount) : 0,
-        avgPayoutCents: activeUnitCount > 0 ? Math.round(totalPayoutCents / activeUnitCount) : 0,
-        todayRevenueCents,
-        todayProfitCents,
-        todayUnits: soldToday.length,
-        avgSoldPriceCents:
-          soldToday.length > 0 ? Math.round(todayRevenueCents / soldToday.length) : 0,
-        recoverableCents,
-      },
-      health: {
-        buyBoxWinPct: Math.round((buyBoxWins / totalSkus) * 100),
-        buyBoxWins,
-        buyBoxLosses: active.length - buyBoxWins,
-        suppressedCount,
-        belowPayoutCount,
-        highPriceErrors,
-        manualLocks,
-        openTasks: tasks.filter((t) => !t.done).length,
-      },
-      ageBuckets,
-      asrBuckets,
-    };
+    const {
+      inventory,
+      soldToday,
+      dailySales,
+      repriceAudit,
+      settings,
+      refundClaims,
+      tasks,
+    } = this.store.getState();
+    return computeDashboardSummary({
+      inventory,
+      soldToday,
+      dailySalesHistory: dailySales,
+      repriceAudit,
+      settings,
+      refundClaims,
+      tasks,
+    });
   }
 
   async lookupAndScan(input: {
@@ -353,7 +280,7 @@ export class BookPulseService {
     const maxPriceCents = input.maxPriceCents ?? Math.max(minPriceCents + 1500, Math.round(input.listPriceCents * 1.8));
     const nowIso = new Date().toISOString();
 
-    const newItem: InventoryItem = {
+    const draftItem: InventoryItem = {
       sku,
       asin: product.asin,
       isbn13: product.isbn13,
@@ -378,10 +305,11 @@ export class BookPulseService {
       soldDays6m: product.soldDays6m,
       weightOz: product.weightOz,
       holdsBuyBox: false,
-      tags: input.listPriceCents < payoutFloor ? ['BELOW_PAYOUT_LIMIT'] : [],
+      tags: [],
       lastRepricedAt: nowIso,
       listedAt: nowIso,
     };
+    const newItem = syncInventoryHealthTags(draftItem, product, state.settings);
 
     const nextInventory = [newItem, ...state.inventory];
     this.store.saveBucket('inventory', nextInventory);
@@ -440,7 +368,9 @@ export class BookPulseService {
     const state = this.store.getState();
     const idx = state.inventory.findIndex((i) => i.sku === sku);
     if (idx < 0) return null;
-    const updated = { ...state.inventory[idx], ...patch };
+    const merged = { ...state.inventory[idx], ...patch };
+    const product = state.catalog.find((p) => p.asin === merged.asin);
+    const updated = syncInventoryHealthTags(merged, product, state.settings);
     const next = [...state.inventory];
     next[idx] = updated;
     this.store.saveBucket('inventory', next);
@@ -489,25 +419,28 @@ export class BookPulseService {
       return { updatedCount: selected.length, removalOrder: order };
     }
 
+    const byAsin = new Map(state.catalog.map((p) => [p.asin, p]));
     const nextInventory = state.inventory.map((item) => {
       if (!skuSet.has(item.sku)) return item;
       updatedCount++;
+      let modified = item;
       if (input.action === 'ASSIGN_RULE' && input.repricerRuleId) {
-        return { ...item, repricerRuleId: input.repricerRuleId };
-      }
-      if (input.action === 'APPLY_MIN_MAX_PCT') {
+        modified = { ...item, repricerRuleId: input.repricerRuleId };
+      } else if (input.action === 'APPLY_MIN_MAX_PCT') {
         const minPct = input.minPct ?? 125;
         const maxPct = input.maxPct ?? 300;
         const base = Math.max(300, item.buyCostCents);
-        return {
+        modified = {
           ...item,
           minPriceCents: Math.round((base * minPct) / 100),
           maxPriceCents: Math.round((base * maxPct) / 100),
         };
+      } else if (input.action === 'LOCK_PRICE') {
+        modified = { ...item, manualPriceLock: true };
+      } else if (input.action === 'UNLOCK_PRICE') {
+        modified = { ...item, manualPriceLock: false };
       }
-      if (input.action === 'LOCK_PRICE') return { ...item, manualPriceLock: true };
-      if (input.action === 'UNLOCK_PRICE') return { ...item, manualPriceLock: false };
-      return item;
+      return syncInventoryHealthTags(modified, byAsin.get(modified.asin), state.settings);
     });
 
     this.store.saveBucket('inventory', nextInventory);
@@ -614,6 +547,11 @@ export class BookPulseService {
       },
     };
     this.store.saveBucket('settings', nextSettings);
+    const byAsin = new Map(state.catalog.map((p) => [p.asin, p]));
+    const syncedInventory = state.inventory.map((item) =>
+      syncInventoryHealthTags(item, byAsin.get(item.asin), nextSettings)
+    );
+    this.store.saveBucket('inventory', syncedInventory);
     if (secretPatch) {
       return this.store.updateSecrets(secretPatch);
     }

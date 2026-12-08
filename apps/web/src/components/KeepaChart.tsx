@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import type { BookProduct, TimeSeriesPoint } from '@bookpulse/core';
 import { fmtMoney, fmtRank, fmtShortDate } from '../lib/format';
+import { useTheme } from '../lib/theme';
 
 export type TimeframeKey = 'day' | 'week' | 'month' | '3m' | 'year' | 'all';
 
@@ -104,6 +105,8 @@ function buildAreaPath(
 }
 
 export const KeepaChart: React.FC<{ product: BookProduct }> = ({ product }) => {
+  const { theme } = useTheme();
+  const isDark = theme === 'dark';
   const [timeframe, setTimeframe] = useState<TimeframeKey>('3m');
   const [visible, setVisible] = useState<Record<string, boolean>>(() => {
     const init: Record<string, boolean> = {};
@@ -111,6 +114,13 @@ export const KeepaChart: React.FC<{ product: BookProduct }> = ({ product }) => {
     return init;
   });
   const [hoverIdx, setHoverIdx] = useState<number | null>(null);
+
+  const colorFor = (def: SeriesDef) => {
+    if (!isDark) return def.color;
+    if (def.key === 'used') return '#e2e8f0';
+    if (def.key === 'usedVeryGood' || def.key === 'countUsed') return '#94a3b8';
+    return def.color;
+  };
 
   const sliced = useMemo(() => {
     const all = product.series;
@@ -201,9 +211,9 @@ export const KeepaChart: React.FC<{ product: BookProduct }> = ({ product }) => {
     setVisible((prev) => ({ ...prev, [key]: !prev[key] }));
 
   return (
-    <div className="bg-white rounded-2xl border border-slate-200 p-3 sm:p-5">
+    <div className="bp-card p-3 sm:p-5">
       {/* Top Toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
+      <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100 dark:border-[#232838]">
         <div className="flex flex-wrap items-center gap-1.5">
           {(
             [
@@ -220,8 +230,8 @@ export const KeepaChart: React.FC<{ product: BookProduct }> = ({ product }) => {
               onClick={() => setTimeframe(tf.id)}
               className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition-colors ${
                 timeframe === tf.id
-                  ? 'bg-brand-600 text-white'
-                  : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                  ? 'bg-brand-600 dark:bg-indigo-500 text-white'
+                  : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-[#1C202E] dark:text-slate-300 dark:hover:bg-[#242A3D]'
               }`}
             >
               {tf.label}
@@ -230,23 +240,23 @@ export const KeepaChart: React.FC<{ product: BookProduct }> = ({ product }) => {
         </div>
 
         {hoverPoint && (
-          <div className="flex flex-wrap items-center gap-3 text-xs text-slate-600">
-            <span className="font-semibold text-slate-800">{fmtShortDate(hoverPoint.ts)}</span>
+          <div className="flex flex-wrap items-center gap-3 text-xs text-slate-600 dark:text-slate-400">
+            <span className="font-semibold text-slate-800 dark:text-slate-200">{fmtShortDate(hoverPoint.ts)}</span>
             <span>
               Buy Box:{' '}
-              <strong className="text-pink-600">{fmtMoney(hoverPoint.buyBoxCents)}</strong>
+              <strong className="text-pink-600 dark:text-pink-400">{fmtMoney(hoverPoint.buyBoxCents)}</strong>
             </span>
             <span>
               Amazon:{' '}
-              <strong className="text-orange-600">
+              <strong className="text-orange-600 dark:text-orange-400">
                 {hoverPoint.amazonCents ? fmtMoney(hoverPoint.amazonCents) : 'OOS'}
               </strong>
             </span>
             <span>
-              Used: <strong className="text-slate-900">{fmtMoney(hoverPoint.usedCents)}</strong>
+              Used: <strong className="text-slate-900 dark:text-slate-100">{fmtMoney(hoverPoint.usedCents)}</strong>
             </span>
             <span>
-              Rank: <strong className="text-emerald-700">{fmtRank(hoverPoint.salesRank)}</strong>
+              Rank: <strong className="text-emerald-700 dark:text-emerald-400">{fmtRank(hoverPoint.salesRank)}</strong>
             </span>
           </div>
         )}
@@ -271,14 +281,21 @@ export const KeepaChart: React.FC<{ product: BookProduct }> = ({ product }) => {
             }}
           >
             {/* Pane 1 Frame & Grid */}
-            <rect x={padL} y={p1Top} width={plotW} height={p1H} fill="#fcfcfd" stroke="#e2e8f0" />
+            <rect
+              x={padL}
+              y={p1Top}
+              width={plotW}
+              height={p1H}
+              fill={isDark ? '#11141D' : '#fcfcfd'}
+              stroke={isDark ? '#252B3D' : '#e2e8f0'}
+            />
             {[0, 0.25, 0.5, 0.75, 1].map((t) => {
               const y = p1Top + p1H * (1 - t);
               const val = Math.round(priceBounds.min + (priceBounds.max - priceBounds.min) * t);
               return (
                 <g key={t}>
-                  <line x1={padL} y1={y} x2={padL + plotW} y2={y} stroke="#f1f5f9" />
-                  <text x={padL - 6} y={y + 4} textAnchor="end" fontSize="10" fill="#64748b">
+                  <line x1={padL} y1={y} x2={padL + plotW} y2={y} stroke={isDark ? '#1C202E' : '#f1f5f9'} />
+                  <text x={padL - 6} y={y + 4} textAnchor="end" fontSize="10" fill={isDark ? '#94a3b8' : '#64748b'}>
                     ${Math.round(val / 100)}
                   </text>
                 </g>
@@ -289,7 +306,7 @@ export const KeepaChart: React.FC<{ product: BookProduct }> = ({ product }) => {
             {visible.amazon && (
               <path
                 d={buildAreaPath(sliced, (p) => p.amazonCents, xForTs, yPrice, p1Top + p1H)}
-                fill="rgba(249, 115, 22, 0.16)"
+                fill={isDark ? 'rgba(249, 115, 22, 0.20)' : 'rgba(249, 115, 22, 0.16)'}
               />
             )}
 
@@ -299,26 +316,33 @@ export const KeepaChart: React.FC<{ product: BookProduct }> = ({ product }) => {
                 key={def.key}
                 d={buildStepPath(sliced, def.accessor, xForTs, yPrice)}
                 fill="none"
-                stroke={def.color}
+                stroke={colorFor(def)}
                 strokeWidth={def.key === 'buyBox' || def.key === 'amazon' ? 2.1 : 1.6}
                 strokeDasharray={def.key === 'listPrice' ? '4 4' : undefined}
               />
             ))}
 
             {/* Pane 1 Label */}
-            <text x={padL + 8} y={p1Top + 14} fontSize="11" fontWeight="600" fill="#475569">
+            <text x={padL + 8} y={p1Top + 14} fontSize="11" fontWeight="600" fill={isDark ? '#cbd5e1' : '#475569'}>
               Price History ($)
             </text>
 
             {/* Pane 2: Sales Rank */}
-            <rect x={padL} y={p2Top} width={plotW} height={p2H} fill="#fcfcfd" stroke="#e2e8f0" />
+            <rect
+              x={padL}
+              y={p2Top}
+              width={plotW}
+              height={p2H}
+              fill={isDark ? '#11141D' : '#fcfcfd'}
+              stroke={isDark ? '#252B3D' : '#e2e8f0'}
+            />
             {[0, 0.5, 1].map((t) => {
               const y = p2Top + p2H * (1 - t);
               const val = Math.round(rankBounds.min + (rankBounds.max - rankBounds.min) * t);
               return (
                 <g key={t}>
-                  <line x1={padL} y1={y} x2={padL + plotW} y2={y} stroke="#f1f5f9" />
-                  <text x={padL - 6} y={y + 4} textAnchor="end" fontSize="10" fill="#64748b">
+                  <line x1={padL} y1={y} x2={padL + plotW} y2={y} stroke={isDark ? '#1C202E' : '#f1f5f9'} />
+                  <text x={padL - 6} y={y + 4} textAnchor="end" fontSize="10" fill={isDark ? '#94a3b8' : '#64748b'}>
                     {val >= 1000 ? `${Math.round(val / 1000)}k` : val}
                   </text>
                 </g>
@@ -328,23 +352,30 @@ export const KeepaChart: React.FC<{ product: BookProduct }> = ({ product }) => {
               <path
                 d={buildStepPath(sliced, (p) => p.salesRank, xForTs, yRank)}
                 fill="none"
-                stroke="#16a34a"
+                stroke={isDark ? '#4ade80' : '#16a34a'}
                 strokeWidth={1.6}
               />
             )}
-            <text x={padL + 8} y={p2Top + 14} fontSize="11" fontWeight="600" fill="#15803d">
+            <text x={padL + 8} y={p2Top + 14} fontSize="11" fontWeight="600" fill={isDark ? '#4ade80' : '#15803d'}>
               Sales Rank (BSR — drops indicate sales)
             </text>
 
             {/* Pane 3: Offers Count */}
-            <rect x={padL} y={p3Top} width={plotW} height={p3H} fill="#fcfcfd" stroke="#e2e8f0" />
+            <rect
+              x={padL}
+              y={p3Top}
+              width={plotW}
+              height={p3H}
+              fill={isDark ? '#11141D' : '#fcfcfd'}
+              stroke={isDark ? '#252B3D' : '#e2e8f0'}
+            />
             {[0, 0.5, 1].map((t) => {
               const y = p3Top + p3H * (1 - t);
               const val = Math.round(countBounds.max * t);
               return (
                 <g key={t}>
-                  <line x1={padL} y1={y} x2={padL + plotW} y2={y} stroke="#f1f5f9" />
-                  <text x={padL - 6} y={y + 4} textAnchor="end" fontSize="10" fill="#64748b">
+                  <line x1={padL} y1={y} x2={padL + plotW} y2={y} stroke={isDark ? '#1C202E' : '#f1f5f9'} />
+                  <text x={padL - 6} y={y + 4} textAnchor="end" fontSize="10" fill={isDark ? '#94a3b8' : '#64748b'}>
                     {val}
                   </text>
                 </g>
@@ -354,7 +385,7 @@ export const KeepaChart: React.FC<{ product: BookProduct }> = ({ product }) => {
               <path
                 d={buildStepPath(sliced, (p) => p.countNew, xForTs, yCount)}
                 fill="none"
-                stroke="#0284c7"
+                stroke="#38bdf8"
                 strokeWidth={1.5}
               />
             )}
@@ -362,11 +393,11 @@ export const KeepaChart: React.FC<{ product: BookProduct }> = ({ product }) => {
               <path
                 d={buildStepPath(sliced, (p) => p.countUsed, xForTs, yCount)}
                 fill="none"
-                stroke="#475569"
+                stroke={isDark ? '#94a3b8' : '#475569'}
                 strokeWidth={1.5}
               />
             )}
-            <text x={padL + 8} y={p3Top + 14} fontSize="11" fontWeight="600" fill="#475569">
+            <text x={padL + 8} y={p3Top + 14} fontSize="11" fontWeight="600" fill={isDark ? '#cbd5e1' : '#475569'}>
               Offer Counts (New / Used)
             </text>
 
@@ -375,7 +406,7 @@ export const KeepaChart: React.FC<{ product: BookProduct }> = ({ product }) => {
               const ts = minTs + (maxTs - minTs) * t;
               const x = xForTs(ts);
               return (
-                <text key={t} x={x} y={totalH - 6} textAnchor="middle" fontSize="10" fill="#64748b">
+                <text key={t} x={x} y={totalH - 6} textAnchor="middle" fontSize="10" fill={isDark ? '#94a3b8' : '#64748b'}>
                   {fmtShortDate(ts)}
                 </text>
               );
@@ -388,7 +419,7 @@ export const KeepaChart: React.FC<{ product: BookProduct }> = ({ product }) => {
                 y1={p1Top}
                 x2={hoverX}
                 y2={p3Top + p3H}
-                stroke="#6366f1"
+                stroke="#818cf8"
                 strokeWidth={1}
                 strokeDasharray="3 3"
               />
@@ -397,8 +428,8 @@ export const KeepaChart: React.FC<{ product: BookProduct }> = ({ product }) => {
         </div>
 
         {/* Right-Hand Interactive Legend Toggles */}
-        <div className="xl:col-span-4 border border-slate-200 rounded-xl p-2.5 bg-slate-50/70 space-y-1 self-start">
-          <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1.5 px-1">
+        <div className="xl:col-span-4 border border-slate-200 dark:border-[#232838] rounded-xl p-2.5 bg-slate-50/70 dark:bg-[#11141D] space-y-1 self-start">
+          <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5 px-1">
             Chart Series Legend
           </div>
           {SERIES_DEFS.map((def) => {
@@ -417,17 +448,19 @@ export const KeepaChart: React.FC<{ product: BookProduct }> = ({ product }) => {
                 key={def.key}
                 onClick={() => toggleSeries(def.key)}
                 className={`w-full flex items-center justify-between px-2.5 py-1 rounded-lg text-xs transition-colors ${
-                  on ? 'bg-white shadow-2xs text-slate-800 border border-slate-200' : 'text-slate-400 hover:bg-white/60'
+                  on
+                    ? 'bg-white dark:bg-[#1C202E] shadow-2xs text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-[#2D3448]'
+                    : 'text-slate-400 dark:text-slate-500 hover:bg-white/60 dark:hover:bg-[#191D2B]'
                 }`}
               >
                 <span className="flex items-center gap-2 whitespace-nowrap">
                   <span
                     className="h-2.5 w-2.5 rounded-full shrink-0"
-                    style={{ backgroundColor: on ? def.color : '#cbd5e1' }}
+                    style={{ backgroundColor: on ? colorFor(def) : isDark ? '#334155' : '#cbd5e1' }}
                   />
                   <span>{def.label}</span>
                 </span>
-                <span className="font-mono font-semibold ml-2 whitespace-nowrap">{formatted}</span>
+                <span className="font-mono font-semibold ml-2 whitespace-nowrap tabular-nums">{formatted}</span>
               </button>
             );
           })}

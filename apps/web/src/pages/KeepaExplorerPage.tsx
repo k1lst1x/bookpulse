@@ -174,15 +174,15 @@ export const KeepaExplorerPage: React.FC<KeepaExplorerPageProps> = ({
       {/* Keepa Header & Navigation Tabs */}
       <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
         <div>
-          <h1 className="text-xl sm:text-2xl font-bold text-slate-900">
+          <h1 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-slate-100">
             Keepa Market Intelligence Suite
           </h1>
-          <p className="text-sm text-slate-500">
+          <p className="text-sm text-slate-500 dark:text-slate-400">
             365-day price/rank charts · Buy Box stats · Product Finder · Deals · Category Tree · Alerts
           </p>
         </div>
 
-        <div className="flex flex-wrap gap-1 bg-white border border-slate-200 rounded-xl p-1">
+        <div className="flex flex-wrap gap-1 bg-white dark:bg-[#161923] border border-slate-200 dark:border-[#232838] rounded-xl p-1">
           {(
             [
               { id: 'product', label: 'Product Viewer', icon: Search },
@@ -200,8 +200,8 @@ export const KeepaExplorerPage: React.FC<KeepaExplorerPageProps> = ({
                 onClick={() => setSubView(t.id)}
                 className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
                   subView === t.id
-                    ? 'bg-brand-600 text-white'
-                    : 'text-slate-600 hover:bg-slate-100'
+                    ? 'bg-brand-600 dark:bg-indigo-500 text-white'
+                    : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-[#1C202E]'
                 }`}
               >
                 <Icon className="h-3.5 w-3.5" />
@@ -216,7 +216,7 @@ export const KeepaExplorerPage: React.FC<KeepaExplorerPageProps> = ({
       {subView === 'product' && (
         <div className="space-y-4">
           {/* Product Picker + Header */}
-          <div className="bg-white rounded-2xl border border-slate-200 p-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div className="bp-card p-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div className="flex items-center gap-3 min-w-0">
               <div
                 className="h-14 w-12 rounded-lg shrink-0 flex items-center justify-center text-xs font-extrabold tracking-wide text-white text-center p-1"
@@ -232,10 +232,10 @@ export const KeepaExplorerPage: React.FC<KeepaExplorerPageProps> = ({
                       : 'BK'}
               </div>
               <div className="min-w-0">
-                <div className="font-bold text-base text-slate-900 truncate">
+                <div className="font-bold text-base text-slate-900 dark:text-slate-100 truncate">
                   {activeProduct.title}
                 </div>
-                <div className="text-xs text-slate-500 flex flex-wrap gap-2 mt-0.5">
+                <div className="text-xs text-slate-500 dark:text-slate-400 flex flex-wrap gap-2 mt-0.5">
                   <span>{activeProduct.authors.join(', ')}</span>
                   <span>· ASIN: {activeProduct.asin}</span>
                   <span>· ISBN-13: {activeProduct.isbn13}</span>
@@ -248,7 +248,7 @@ export const KeepaExplorerPage: React.FC<KeepaExplorerPageProps> = ({
               <select
                 value={activeProduct.asin}
                 onChange={(e) => onSelectAsin(e.target.value)}
-                className="rounded-xl border border-slate-300 px-3 py-2 text-xs font-medium bg-white max-w-xs"
+                className="bp-select px-3 py-2 text-xs font-medium max-w-xs"
               >
                 {snapshot.catalog.map((b) => (
                   <option key={b.asin} value={b.asin}>
@@ -262,8 +262,8 @@ export const KeepaExplorerPage: React.FC<KeepaExplorerPageProps> = ({
           <KeepaChart product={activeProduct} />
 
           {/* Sub-Tabs below Keepa Chart */}
-          <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden">
-            <div className="flex flex-wrap border-b border-slate-200 bg-slate-50 px-3 pt-2 gap-1">
+          <div className="bp-card overflow-hidden">
+            <div className="flex flex-wrap border-b border-slate-200 dark:border-[#232838] bg-slate-50 dark:bg-[#11141D] px-3 pt-2 gap-1">
               {(
                 [
                   { id: 'stats', label: 'Price History Stats' },
@@ -278,8 +278,8 @@ export const KeepaExplorerPage: React.FC<KeepaExplorerPageProps> = ({
                   onClick={() => setProductTab(tab.id)}
                   className={`px-4 py-2 text-xs font-semibold rounded-t-xl border-b-2 transition-colors ${
                     productTab === tab.id
-                      ? 'bg-white border-brand-600 text-brand-600'
-                      : 'border-transparent text-slate-600 hover:text-slate-900'
+                      ? 'bg-white dark:bg-[#161923] border-brand-600 dark:border-indigo-400 text-brand-600 dark:text-indigo-300'
+                      : 'border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
                   }`}
                 >
                   {tab.label}
@@ -292,7 +292,7 @@ export const KeepaExplorerPage: React.FC<KeepaExplorerPageProps> = ({
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-xs">
                     <thead>
-                      <tr className="border-b border-slate-200 text-slate-400 uppercase">
+                      <tr className="border-b border-slate-200 dark:border-[#232838] text-slate-400 dark:text-slate-500 uppercase">
                         <th className="py-2">Metric</th>
                         <th className="py-2 text-right">Current</th>
                         <th className="py-2 text-right">Lowest</th>
@@ -302,7 +302,7 @@ export const KeepaExplorerPage: React.FC<KeepaExplorerPageProps> = ({
                         <th className="py-2 text-right">180d Avg</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-100">
+                    <tbody className="divide-y divide-slate-100 dark:divide-[#202536]">
                       {[
                         { label: 'Amazon', s: stats.amazon, isRank: false },
                         { label: 'Buy Box', s: stats.buyBox, isRank: false },
@@ -310,24 +310,24 @@ export const KeepaExplorerPage: React.FC<KeepaExplorerPageProps> = ({
                         { label: 'Used', s: stats.usedPrice, isRank: false },
                         { label: 'Sales Rank', s: stats.salesRank, isRank: true },
                       ].map((row) => (
-                        <tr key={row.label} className="hover:bg-slate-50">
-                          <td className="py-2.5 font-bold text-slate-800">{row.label}</td>
-                          <td className="py-2.5 text-right font-semibold">
+                        <tr key={row.label} className="hover:bg-slate-50 dark:hover:bg-[#1C202E]">
+                          <td className="py-2.5 font-bold text-slate-800 dark:text-slate-200">{row.label}</td>
+                          <td className="py-2.5 text-right font-semibold tabular-nums text-slate-900 dark:text-slate-100">
                             {row.isRank ? fmtRank(row.s.current) : fmtMoney(row.s.current)}
                           </td>
-                          <td className="py-2.5 text-right text-emerald-700 font-semibold">
+                          <td className="py-2.5 text-right text-emerald-700 dark:text-emerald-400 font-semibold tabular-nums">
                             {row.isRank ? fmtRank(row.s.min) : fmtMoney(row.s.min)}
                           </td>
-                          <td className="py-2.5 text-right text-rose-600">
+                          <td className="py-2.5 text-right text-rose-600 dark:text-rose-400 tabular-nums">
                             {row.isRank ? fmtRank(row.s.max) : fmtMoney(row.s.max)}
                           </td>
-                          <td className="py-2.5 text-right">
+                          <td className="py-2.5 text-right tabular-nums text-slate-700 dark:text-slate-300">
                             {row.isRank ? fmtRank(row.s.avg30) : fmtMoney(row.s.avg30)}
                           </td>
-                          <td className="py-2.5 text-right">
+                          <td className="py-2.5 text-right tabular-nums text-slate-700 dark:text-slate-300">
                             {row.isRank ? fmtRank(row.s.avg90) : fmtMoney(row.s.avg90)}
                           </td>
-                          <td className="py-2.5 text-right font-semibold">
+                          <td className="py-2.5 text-right font-semibold tabular-nums text-slate-900 dark:text-slate-100">
                             {row.isRank ? fmtRank(row.s.avg180) : fmtMoney(row.s.avg180)}
                           </td>
                         </tr>
@@ -341,7 +341,7 @@ export const KeepaExplorerPage: React.FC<KeepaExplorerPageProps> = ({
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-xs">
                     <thead>
-                      <tr className="border-b border-slate-200 text-slate-400 uppercase">
+                      <tr className="border-b border-slate-200 dark:border-[#232838] text-slate-400 dark:text-slate-500 uppercase">
                         <th className="py-2">Seller</th>
                         <th className="py-2">Channel</th>
                         <th className="py-2">Condition</th>
@@ -350,37 +350,37 @@ export const KeepaExplorerPage: React.FC<KeepaExplorerPageProps> = ({
                         <th className="py-2 text-right">Rating</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-100">
+                    <tbody className="divide-y divide-slate-100 dark:divide-[#202536]">
                       {activeProduct.offers.map((o) => (
-                        <tr key={o.id} className="hover:bg-slate-50">
-                          <td className="py-2.5 font-semibold text-slate-800">
+                        <tr key={o.id} className="hover:bg-slate-50 dark:hover:bg-[#1C202E]">
+                          <td className="py-2.5 font-semibold text-slate-800 dark:text-slate-200">
                             <button
                               onClick={() => {
                                 setSelectedSellerName(o.sellerName);
                                 setSubView('sellers');
                               }}
-                              className="hover:text-brand-600 hover:underline text-left"
+                              className="hover:text-brand-600 dark:hover:text-indigo-300 hover:underline text-left"
                             >
                               {o.sellerName}
                             </button>{' '}
                             {o.isBuyBoxWinner && (
-                              <span className="ml-1 px-1.5 py-0.5 rounded bg-pink-100 text-pink-700 text-[10px]">
+                              <span className="ml-1 px-1.5 py-0.5 rounded bg-pink-100 text-pink-700 dark:bg-pink-500/15 dark:text-pink-300 text-[10px]">
                                 Buy Box
                               </span>
                             )}
                             {o.isJustLaunched && (
-                              <span className="ml-1 px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px]">
+                              <span className="ml-1 px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 dark:bg-amber-500/15 dark:text-amber-300 text-[10px]">
                                 Just Launched
                               </span>
                             )}
                           </td>
-                          <td className="py-2.5 font-semibold">{o.channel}</td>
-                          <td className="py-2.5">{o.condition.replace(/_/g, ' ')}</td>
-                          <td className="py-2.5 text-right font-bold">
+                          <td className="py-2.5 font-semibold text-slate-700 dark:text-slate-300">{o.channel}</td>
+                          <td className="py-2.5 text-slate-600 dark:text-slate-400">{o.condition.replace(/_/g, ' ')}</td>
+                          <td className="py-2.5 text-right font-bold tabular-nums text-slate-900 dark:text-slate-100">
                             {fmtMoney(o.priceCents + o.shippingCents)}
                           </td>
-                          <td className="py-2.5 text-right">{o.stockQty}</td>
-                          <td className="py-2.5 text-right">
+                          <td className="py-2.5 text-right tabular-nums text-slate-700 dark:text-slate-300">{o.stockQty}</td>
+                          <td className="py-2.5 text-right tabular-nums text-slate-600 dark:text-slate-400">
                             {o.feedbackRating}% ({o.feedbackCount.toLocaleString()})
                           </td>
                         </tr>
@@ -394,7 +394,7 @@ export const KeepaExplorerPage: React.FC<KeepaExplorerPageProps> = ({
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-xs">
                     <thead>
-                      <tr className="border-b border-slate-200 text-slate-400 uppercase">
+                      <tr className="border-b border-slate-200 dark:border-[#232838] text-slate-400 dark:text-slate-500 uppercase">
                         <th className="py-2">Seller</th>
                         <th className="py-2">Fulfillment</th>
                         <th className="py-2 text-right">30d Share</th>
@@ -404,30 +404,30 @@ export const KeepaExplorerPage: React.FC<KeepaExplorerPageProps> = ({
                         <th className="py-2 text-right">Last Won</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-100">
+                    <tbody className="divide-y divide-slate-100 dark:divide-[#202536]">
                       {activeProduct.buyBoxStats.map((st) => (
-                        <tr key={st.sellerId} className="hover:bg-slate-50">
-                          <td className="py-2.5 font-semibold text-slate-900">{st.sellerName}</td>
+                        <tr key={st.sellerId} className="hover:bg-slate-50 dark:hover:bg-[#1C202E]">
+                          <td className="py-2.5 font-semibold text-slate-900 dark:text-slate-100">{st.sellerName}</td>
                           <td className="py-2.5">
                             <span
                               className={`px-2 py-0.5 rounded-full font-semibold text-[10px] ${
                                 st.isAmazon
-                                  ? 'bg-orange-100 text-orange-800'
+                                  ? 'bg-orange-100 text-orange-800 dark:bg-orange-500/15 dark:text-orange-300'
                                   : st.channel === 'FBA'
-                                    ? 'bg-emerald-100 text-emerald-700'
-                                    : 'bg-slate-100 text-slate-700'
+                                    ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300'
+                                    : 'bg-slate-100 text-slate-700 dark:bg-[#222738] dark:text-slate-300'
                               }`}
                             >
                               {st.isAmazon ? 'Amazon' : st.channel}
                             </span>
                           </td>
-                          <td className="py-2.5 text-right font-bold">{st.share30d}%</td>
-                          <td className="py-2.5 text-right">{st.share90d}%</td>
-                          <td className="py-2.5 text-right">{st.share180d}%</td>
-                          <td className="py-2.5 text-right font-semibold">
+                          <td className="py-2.5 text-right font-bold tabular-nums text-slate-900 dark:text-slate-100">{st.share30d}%</td>
+                          <td className="py-2.5 text-right tabular-nums text-slate-700 dark:text-slate-300">{st.share90d}%</td>
+                          <td className="py-2.5 text-right tabular-nums text-slate-700 dark:text-slate-300">{st.share180d}%</td>
+                          <td className="py-2.5 text-right font-semibold tabular-nums text-slate-900 dark:text-slate-100">
                             {fmtMoney(st.avgPriceCents)}
                           </td>
-                          <td className="py-2.5 text-right text-slate-500">
+                          <td className="py-2.5 text-right text-slate-500 dark:text-slate-400 tabular-nums">
                             {st.lastWonMinutesAgo < 60
                               ? `${st.lastWonMinutesAgo}m ago`
                               : `${Math.round(st.lastWonMinutesAgo / 60)}h ago`}
@@ -459,18 +459,18 @@ export const KeepaExplorerPage: React.FC<KeepaExplorerPageProps> = ({
                   }}
                   className="max-w-lg space-y-3 text-xs"
                 >
-                  <div className="font-bold text-sm text-slate-900">
+                  <div className="font-bold text-sm text-slate-900 dark:text-slate-100">
                     Set Price / Sales Rank Trap for {activeProduct.asin}
                   </div>
                   <div className="grid grid-cols-2 gap-3">
                     <div>
-                      <label className="block font-semibold text-slate-600 mb-1">Metric</label>
+                      <label className="block font-semibold text-slate-600 dark:text-slate-400 mb-1">Metric</label>
                       <select
                         value={alertMetric}
                         onChange={(e) =>
                           setAlertMetric(e.target.value as PriceAlertRule['metric'])
                         }
-                        className="w-full rounded-lg border border-slate-300 px-3 py-2 bg-white"
+                        className="w-full bp-select px-3 py-2"
                       >
                         <option value="USED">Used Lowest ($)</option>
                         <option value="NEW">New Lowest ($)</option>
@@ -480,7 +480,7 @@ export const KeepaExplorerPage: React.FC<KeepaExplorerPageProps> = ({
                       </select>
                     </div>
                     <div>
-                      <label className="block font-semibold text-slate-600 mb-1">
+                      <label className="block font-semibold text-slate-600 dark:text-slate-400 mb-1">
                         Target Threshold
                       </label>
                       <input
@@ -488,11 +488,11 @@ export const KeepaExplorerPage: React.FC<KeepaExplorerPageProps> = ({
                         step="0.50"
                         value={alertTargetInput}
                         onChange={(e) => setAlertTargetInput(e.target.value)}
-                        className="w-full rounded-lg border border-slate-300 px-3 py-2"
+                        className="w-full bp-input px-3 py-2"
                       />
                     </div>
                   </div>
-                  <div className="flex gap-4">
+                  <div className="flex gap-4 text-slate-700 dark:text-slate-300">
                     <label className="inline-flex items-center gap-1.5">
                       <input
                         type="checkbox"
@@ -512,7 +512,7 @@ export const KeepaExplorerPage: React.FC<KeepaExplorerPageProps> = ({
                   </div>
                   <button
                     type="submit"
-                    className="px-4 py-2 rounded-xl bg-brand-600 text-white font-semibold hover:bg-brand-700"
+                    className="px-4 py-2 rounded-xl bg-brand-600 dark:bg-indigo-500 text-white font-semibold hover:bg-brand-700 dark:hover:bg-indigo-400"
                   >
                     Start Tracking Product
                   </button>
@@ -522,7 +522,7 @@ export const KeepaExplorerPage: React.FC<KeepaExplorerPageProps> = ({
               {productTab === 'json' && (
                 <div className="space-y-3">
                   <div className="flex justify-between items-center">
-                    <div className="text-xs text-slate-600">
+                    <div className="text-xs text-slate-600 dark:text-slate-400">
                       Keepa-compatible integer stream arrays (<code className="font-mono">csv[0..35]</code>{' '}
                       with Keepa epoch minute timestamps).
                     </div>
@@ -543,13 +543,13 @@ export const KeepaExplorerPage: React.FC<KeepaExplorerPageProps> = ({
                           ])
                         )
                       }
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold hover:bg-slate-50"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bp-btn-ghost text-xs font-semibold"
                     >
                       <Download className="h-3.5 w-3.5" />
                       Export CSV
                     </button>
                   </div>
-                  <pre className="rounded-xl bg-slate-900 text-emerald-300 p-4 text-[11px] overflow-x-auto max-h-64">
+                  <pre className="rounded-xl bg-slate-900 dark:bg-[#0B0D13] border border-slate-800 text-emerald-300 p-4 text-[11px] overflow-x-auto max-h-64">
                     {JSON.stringify(
                       {
                         asin: activeProduct.asin,
@@ -577,45 +577,45 @@ export const KeepaExplorerPage: React.FC<KeepaExplorerPageProps> = ({
       {subView === 'finder' && (
         <div className="space-y-4">
           {/* Search Insights Bar */}
-          <div className="bg-indigo-900 text-white rounded-2xl p-4 grid grid-cols-2 sm:grid-cols-5 gap-3 text-center">
+          <div className="bg-indigo-900 dark:bg-indigo-950/80 dark:border dark:border-indigo-500/30 text-white rounded-2xl p-4 grid grid-cols-2 sm:grid-cols-5 gap-3 text-center">
             <div>
               <div className="text-[11px] text-indigo-200">Matched Products</div>
-              <div className="text-xl font-extrabold">{finderResults.length}</div>
+              <div className="text-xl font-extrabold tabular-nums">{finderResults.length}</div>
             </div>
             <div>
               <div className="text-[11px] text-indigo-200">Avg Buy Box</div>
-              <div className="text-xl font-extrabold">{fmtMoney(finderInsights.avgBb)}</div>
+              <div className="text-xl font-extrabold tabular-nums">{fmtMoney(finderInsights.avgBb)}</div>
             </div>
             <div>
               <div className="text-[11px] text-indigo-200">Sold via FBA</div>
-              <div className="text-xl font-extrabold">{finderInsights.fbaPct}%</div>
+              <div className="text-xl font-extrabold tabular-nums">{finderInsights.fbaPct}%</div>
             </div>
             <div>
               <div className="text-[11px] text-indigo-200">Publishers</div>
-              <div className="text-xl font-extrabold">{finderInsights.publishers}</div>
+              <div className="text-xl font-extrabold tabular-nums">{finderInsights.publishers}</div>
             </div>
             <div>
               <div className="text-[11px] text-indigo-200">Avg Rating</div>
-              <div className="text-xl font-extrabold">{finderInsights.avgRating} ★</div>
+              <div className="text-xl font-extrabold tabular-nums">{finderInsights.avgRating} ★</div>
             </div>
           </div>
 
           {/* Filters */}
-          <div className="bg-white rounded-2xl border border-slate-200 p-4 space-y-3">
+          <div className="bp-card p-4 space-y-3">
             <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-2.5 text-xs">
               <input
                 type="text"
                 placeholder="Search title / ASIN..."
                 value={finderQuery.search ?? ''}
                 onChange={(e) => setFinderQuery({ ...finderQuery, search: e.target.value })}
-                className="rounded-lg border border-slate-300 px-2.5 py-1.5"
+                className="bp-input px-2.5 py-1.5"
               />
               <select
                 value={finderQuery.categoryId ?? ''}
                 onChange={(e) =>
                   setFinderQuery({ ...finderQuery, categoryId: e.target.value || undefined })
                 }
-                className="rounded-lg border border-slate-300 px-2.5 py-1.5 bg-white"
+                className="bp-select px-2.5 py-1.5"
               >
                 <option value="">All Categories</option>
                 {snapshot.categories
@@ -631,7 +631,7 @@ export const KeepaExplorerPage: React.FC<KeepaExplorerPageProps> = ({
                 onChange={(e) =>
                   setFinderQuery({ ...finderQuery, binding: (e.target.value as BindingType) || undefined })
                 }
-                className="rounded-lg border border-slate-300 px-2.5 py-1.5 bg-white"
+                className="bp-select px-2.5 py-1.5"
               >
                 <option value="">Any Binding</option>
                 <option value="Hardcover">Hardcover</option>
@@ -648,7 +648,7 @@ export const KeepaExplorerPage: React.FC<KeepaExplorerPageProps> = ({
                     maxAsr: e.target.value ? Number(e.target.value) : undefined,
                   })
                 }
-                className="rounded-lg border border-slate-300 px-2.5 py-1.5"
+                className="bp-input px-2.5 py-1.5"
               />
               <input
                 type="number"
@@ -660,7 +660,7 @@ export const KeepaExplorerPage: React.FC<KeepaExplorerPageProps> = ({
                     minSoldDays: e.target.value ? Number(e.target.value) : undefined,
                   })
                 }
-                className="rounded-lg border border-slate-300 px-2.5 py-1.5"
+                className="bp-input px-2.5 py-1.5"
               />
               <input
                 type="number"
@@ -672,7 +672,7 @@ export const KeepaExplorerPage: React.FC<KeepaExplorerPageProps> = ({
                     minUsedCents: e.target.value ? Math.round(Number(e.target.value) * 100) : undefined,
                   })
                 }
-                className="rounded-lg border border-slate-300 px-2.5 py-1.5"
+                className="bp-input px-2.5 py-1.5"
               />
               <input
                 type="number"
@@ -684,7 +684,7 @@ export const KeepaExplorerPage: React.FC<KeepaExplorerPageProps> = ({
                     minAmazonOosPct: e.target.value ? Number(e.target.value) : undefined,
                   })
                 }
-                className="rounded-lg border border-slate-300 px-2.5 py-1.5"
+                className="bp-input px-2.5 py-1.5"
               />
               <input
                 type="number"
@@ -696,9 +696,9 @@ export const KeepaExplorerPage: React.FC<KeepaExplorerPageProps> = ({
                     maxFbaOffers: e.target.value ? Number(e.target.value) : undefined,
                   })
                 }
-                className="rounded-lg border border-slate-300 px-2.5 py-1.5"
+                className="bp-input px-2.5 py-1.5"
               />
-              <label className="inline-flex items-center gap-1.5 px-2 py-1.5">
+              <label className="inline-flex items-center gap-1.5 px-2 py-1.5 text-slate-700 dark:text-slate-300">
                 <input
                   type="checkbox"
                   checked={Boolean(finderQuery.excludeAmazonBuyBox)}
@@ -710,7 +710,7 @@ export const KeepaExplorerPage: React.FC<KeepaExplorerPageProps> = ({
               </label>
               <button
                 onClick={() => setFinderQuery({ sortBy: 'rank', sortDir: 'asc' })}
-                className="px-3 py-1.5 rounded-lg border border-slate-200 font-semibold hover:bg-slate-50"
+                className="px-3 py-1.5 rounded-lg bp-btn-ghost font-semibold"
               >
                 Reset Filters
               </button>
@@ -731,7 +731,7 @@ export const KeepaExplorerPage: React.FC<KeepaExplorerPageProps> = ({
                     ])
                   )
                 }
-                className="inline-flex items-center justify-center gap-1 px-3 py-1.5 rounded-lg bg-brand-600 text-white font-semibold hover:bg-brand-700"
+                className="inline-flex items-center justify-center gap-1 px-3 py-1.5 rounded-lg bg-brand-600 dark:bg-indigo-500 text-white font-semibold hover:bg-brand-700 dark:hover:bg-indigo-400"
               >
                 <Download className="h-3.5 w-3.5" /> Export CSV
               </button>
@@ -739,10 +739,10 @@ export const KeepaExplorerPage: React.FC<KeepaExplorerPageProps> = ({
           </div>
 
           {/* Results Table */}
-          <div className="bg-white rounded-2xl border border-slate-200 overflow-x-auto">
+          <div className="bp-card overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead>
-                <tr className="border-b border-slate-200 bg-slate-50 text-slate-500 uppercase">
+                <tr className="border-b border-slate-200 dark:border-[#232838] bg-slate-50 dark:bg-[#1C202E] text-slate-500 dark:text-slate-400 uppercase">
                   <th className="p-3">Product</th>
                   <th className="p-3">Category</th>
                   <th className="p-3 text-right">Current Rank</th>
@@ -753,30 +753,30 @@ export const KeepaExplorerPage: React.FC<KeepaExplorerPageProps> = ({
                   <th className="p-3 text-right">Amz OOS%</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-slate-100 dark:divide-[#202536]">
                 {finderResults.map((p) => (
                   <tr
                     key={p.asin}
                     onClick={() => openProductChart(p.asin)}
-                    className="hover:bg-brand-50/40 cursor-pointer"
+                    className="hover:bg-brand-50/40 dark:hover:bg-indigo-500/10 cursor-pointer"
                   >
                     <td className="p-3 max-w-xs">
-                      <div className="font-semibold text-slate-900 truncate">{p.title}</div>
-                      <div className="text-[11px] font-mono text-slate-400">
+                      <div className="font-semibold text-slate-900 dark:text-slate-100 truncate">{p.title}</div>
+                      <div className="text-[11px] font-mono text-slate-400 dark:text-slate-500">
                         {p.asin} · {p.binding}
                       </div>
                     </td>
-                    <td className="p-3 text-slate-600">{p.categoryPath[1] ?? 'Books'}</td>
-                    <td className="p-3 text-right font-semibold">{fmtCompactRank(p.currentRank)}</td>
-                    <td className="p-3 text-right font-semibold text-brand-700">
+                    <td className="p-3 text-slate-600 dark:text-slate-300">{p.categoryPath[1] ?? 'Books'}</td>
+                    <td className="p-3 text-right font-semibold tabular-nums text-slate-900 dark:text-slate-100">{fmtCompactRank(p.currentRank)}</td>
+                    <td className="p-3 text-right font-semibold text-brand-700 dark:text-indigo-300 tabular-nums">
                       {fmtCompactRank(p.asr6m)}
                     </td>
-                    <td className="p-3 text-right font-bold text-emerald-700">{p.soldDays6m}d</td>
-                    <td className="p-3 text-right font-semibold">
+                    <td className="p-3 text-right font-bold text-emerald-700 dark:text-emerald-400 tabular-nums">{p.soldDays6m}d</td>
+                    <td className="p-3 text-right font-semibold tabular-nums text-slate-900 dark:text-slate-100">
                       {fmtMoney(p.avgBuyBoxUsed6mCents)}
                     </td>
-                    <td className="p-3 text-right">{fmtMoney(p.avgBuyBoxNew6mCents)}</td>
-                    <td className="p-3 text-right">{p.amazonOosPct90d}%</td>
+                    <td className="p-3 text-right tabular-nums text-slate-700 dark:text-slate-300">{fmtMoney(p.avgBuyBoxNew6mCents)}</td>
+                    <td className="p-3 text-right tabular-nums text-slate-700 dark:text-slate-300">{p.amazonOosPct90d}%</td>
                   </tr>
                 ))}
               </tbody>
@@ -788,12 +788,12 @@ export const KeepaExplorerPage: React.FC<KeepaExplorerPageProps> = ({
       {/* VIEW 3: KEEPA DEALS */}
       {subView === 'deals' && (
         <div className="space-y-4">
-          <div className="bg-white rounded-2xl border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-3 text-xs">
+          <div className="bp-card p-4 flex flex-wrap items-center justify-between gap-3 text-xs">
             <div className="flex flex-wrap items-center gap-2">
               <select
                 value={dealCondition}
                 onChange={(e) => setDealCondition(e.target.value as typeof dealCondition)}
-                className="rounded-lg border border-slate-300 px-3 py-1.5 bg-white font-semibold"
+                className="bp-select px-3 py-1.5 font-semibold"
               >
                 <option value="ALL">Deal Type: All</option>
                 <option value="NEW">New</option>
@@ -803,13 +803,13 @@ export const KeepaExplorerPage: React.FC<KeepaExplorerPageProps> = ({
               <select
                 value={dealInterval}
                 onChange={(e) => setDealInterval(e.target.value as '7d' | '30d')}
-                className="rounded-lg border border-slate-300 px-3 py-1.5 bg-white font-semibold"
+                className="bp-select px-3 py-1.5 font-semibold"
               >
                 <option value="7d">Drop Interval: Week</option>
                 <option value="30d">Drop Interval: Month</option>
               </select>
               <label className="flex items-center gap-2">
-                <span className="font-semibold text-slate-600">Min Drop %: {dealMinDrop}%</span>
+                <span className="font-semibold text-slate-600 dark:text-slate-400">Min Drop %: {dealMinDrop}%</span>
                 <input
                   type="range"
                   min="5"
@@ -819,13 +819,15 @@ export const KeepaExplorerPage: React.FC<KeepaExplorerPageProps> = ({
                 />
               </label>
             </div>
-            <div className="flex gap-1 bg-slate-100 p-0.5 rounded-lg">
+            <div className="flex gap-1 bg-slate-100 dark:bg-[#11141D] p-0.5 rounded-lg">
               {(['boxes', 'table'] as const).map((m) => (
                 <button
                   key={m}
                   onClick={() => setDealViewMode(m)}
                   className={`px-2.5 py-1 rounded-md font-semibold capitalize ${
-                    dealViewMode === m ? 'bg-white shadow-2xs text-slate-900' : 'text-slate-500'
+                    dealViewMode === m
+                      ? 'bg-white dark:bg-[#1C202E] shadow-2xs text-slate-900 dark:text-slate-100'
+                      : 'text-slate-500 dark:text-slate-400'
                   }`}
                 >
                   {m}
@@ -843,23 +845,23 @@ export const KeepaExplorerPage: React.FC<KeepaExplorerPageProps> = ({
                   <button
                     key={p.asin}
                     onClick={() => openProductChart(p.asin)}
-                    className="text-left bg-white rounded-2xl border border-slate-200 p-4 hover:border-brand-500 transition-colors space-y-2"
+                    className="text-left bp-card p-4 hover:border-brand-500 dark:hover:border-indigo-400 transition-colors space-y-2"
                   >
                     <div className="flex justify-between items-start gap-2">
-                      <span className="px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 text-xs font-extrabold">
+                      <span className="px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 dark:bg-rose-500/15 dark:text-rose-300 text-xs font-extrabold">
                         -{drop}%
                       </span>
-                      <span className="text-xs font-semibold text-slate-500">
+                      <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 tabular-nums">
                         {fmtCompactRank(p.currentRank)}
                       </span>
                     </div>
-                    <div className="font-bold text-sm text-slate-900 line-clamp-2">{p.title}</div>
-                    <div className="flex justify-between text-xs pt-2 border-t border-slate-100">
+                    <div className="font-bold text-sm text-slate-900 dark:text-slate-100 line-clamp-2">{p.title}</div>
+                    <div className="flex justify-between text-xs pt-2 border-t border-slate-100 dark:border-[#232838] text-slate-600 dark:text-slate-400">
                       <span>
-                        Buy Box: <strong>{fmtMoney(latest?.buyBoxCents)}</strong>
+                        Buy Box: <strong className="text-slate-900 dark:text-slate-100">{fmtMoney(latest?.buyBoxCents)}</strong>
                       </span>
                       <span>
-                        Used: <strong>{fmtMoney(latest?.usedCents)}</strong>
+                        Used: <strong className="text-slate-900 dark:text-slate-100">{fmtMoney(latest?.usedCents)}</strong>
                       </span>
                     </div>
                   </button>
@@ -867,10 +869,10 @@ export const KeepaExplorerPage: React.FC<KeepaExplorerPageProps> = ({
               })}
             </div>
           ) : (
-            <div className="bg-white rounded-2xl border border-slate-200 overflow-x-auto">
+            <div className="bp-card overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead>
-                  <tr className="border-b border-slate-200 bg-slate-50 text-slate-500 uppercase">
+                  <tr className="border-b border-slate-200 dark:border-[#232838] bg-slate-50 dark:bg-[#1C202E] text-slate-500 dark:text-slate-400 uppercase">
                     <th className="p-3">Drop</th>
                     <th className="p-3">Title</th>
                     <th className="p-3 text-right">Current BB</th>
@@ -878,22 +880,22 @@ export const KeepaExplorerPage: React.FC<KeepaExplorerPageProps> = ({
                     <th className="p-3 text-right">Rank</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-slate-100 dark:divide-[#202536]">
                   {dealsList.map((p) => (
                     <tr
                       key={p.asin}
                       onClick={() => openProductChart(p.asin)}
-                      className="hover:bg-slate-50 cursor-pointer"
+                      className="hover:bg-slate-50 dark:hover:bg-[#1C202E] cursor-pointer"
                     >
-                      <td className="p-3 font-extrabold text-rose-600">
+                      <td className="p-3 font-extrabold text-rose-600 dark:text-rose-400 tabular-nums">
                         -{dealInterval === '7d' ? p.dropPct7d : p.dropPct30d}%
                       </td>
-                      <td className="p-3 font-semibold text-slate-900">{p.title}</td>
-                      <td className="p-3 text-right font-bold">
+                      <td className="p-3 font-semibold text-slate-900 dark:text-slate-100">{p.title}</td>
+                      <td className="p-3 text-right font-bold tabular-nums text-slate-900 dark:text-slate-100">
                         {fmtMoney(p.series[p.series.length - 1]?.buyBoxCents)}
                       </td>
-                      <td className="p-3 text-right">{fmtMoney(p.avgBuyBoxNew6mCents)}</td>
-                      <td className="p-3 text-right">{fmtCompactRank(p.currentRank)}</td>
+                      <td className="p-3 text-right tabular-nums text-slate-700 dark:text-slate-300">{fmtMoney(p.avgBuyBoxNew6mCents)}</td>
+                      <td className="p-3 text-right tabular-nums text-slate-700 dark:text-slate-300">{fmtCompactRank(p.currentRank)}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -906,8 +908,8 @@ export const KeepaExplorerPage: React.FC<KeepaExplorerPageProps> = ({
       {/* VIEW 4: BEST SELLERS & CATEGORY TREE */}
       {subView === 'bestsellers' && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-          <div className="lg:col-span-4 bg-white rounded-2xl border border-slate-200 p-4 space-y-1.5">
-            <div className="text-xs font-bold uppercase text-slate-400 mb-2">Category Tree</div>
+          <div className="lg:col-span-4 bp-card p-4 space-y-1.5">
+            <div className="text-xs font-bold uppercase text-slate-400 dark:text-slate-500 mb-2">Category Tree</div>
             {snapshot.categories.map((cat) => (
               <button
                 key={cat.id}
@@ -916,23 +918,25 @@ export const KeepaExplorerPage: React.FC<KeepaExplorerPageProps> = ({
                   cat.parentId ? 'pl-6' : ''
                 } ${
                   activeCategoryId === cat.id
-                    ? 'bg-brand-50 text-brand-700'
-                    : 'text-slate-700 hover:bg-slate-50'
+                    ? 'bg-brand-50 text-brand-700 dark:bg-indigo-500/15 dark:text-indigo-300'
+                    : 'text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-[#1C202E]'
                 }`}
               >
                 <span>{cat.name}</span>
-                <span className="text-slate-400">{cat.itemCount}</span>
+                <span className="text-slate-400 dark:text-slate-500">{cat.itemCount}</span>
               </button>
             ))}
           </div>
-          <div className="lg:col-span-8 bg-white rounded-2xl border border-slate-200 p-4 space-y-3">
+          <div className="lg:col-span-8 bp-card p-4 space-y-3">
             <div className="flex items-center justify-between">
-              <div className="font-bold text-sm text-slate-900">Best Sellers Leaderboard</div>
-              <div className="flex gap-1 bg-slate-100 p-0.5 rounded-lg text-xs">
+              <div className="font-bold text-sm text-slate-900 dark:text-slate-100">Best Sellers Leaderboard</div>
+              <div className="flex gap-1 bg-slate-100 dark:bg-[#11141D] p-0.5 rounded-lg text-xs">
                 <button
                   onClick={() => setBestSellerRankBasis('current')}
                   className={`px-2.5 py-1 rounded-md font-semibold ${
-                    bestSellerRankBasis === 'current' ? 'bg-white shadow-2xs' : ''
+                    bestSellerRankBasis === 'current'
+                      ? 'bg-white dark:bg-[#1C202E] shadow-2xs text-slate-900 dark:text-slate-100'
+                      : 'text-slate-500 dark:text-slate-400'
                   }`}
                 >
                   Current Rank
@@ -940,32 +944,34 @@ export const KeepaExplorerPage: React.FC<KeepaExplorerPageProps> = ({
                 <button
                   onClick={() => setBestSellerRankBasis('asr')}
                   className={`px-2.5 py-1 rounded-md font-semibold ${
-                    bestSellerRankBasis === 'asr' ? 'bg-white shadow-2xs' : ''
+                    bestSellerRankBasis === 'asr'
+                      ? 'bg-white dark:bg-[#1C202E] shadow-2xs text-slate-900 dark:text-slate-100'
+                      : 'text-slate-500 dark:text-slate-400'
                   }`}
                 >
                   180d Average
                 </button>
               </div>
             </div>
-            <div className="divide-y divide-slate-100">
+            <div className="divide-y divide-slate-100 dark:divide-[#202536]">
               {categoryProducts.map((p, i) => (
                 <button
                   key={p.asin}
                   onClick={() => openProductChart(p.asin)}
-                  className="w-full text-left py-2.5 flex items-center justify-between gap-3 hover:bg-slate-50 px-2 rounded-lg"
+                  className="w-full text-left py-2.5 flex items-center justify-between gap-3 hover:bg-slate-50 dark:hover:bg-[#1C202E] px-2 rounded-lg"
                 >
                   <div className="flex items-center gap-3 min-w-0">
-                    <span className="w-6 text-xs font-bold text-slate-400">#{i + 1}</span>
+                    <span className="w-6 text-xs font-bold text-slate-400 dark:text-slate-500">#{i + 1}</span>
                     <div className="min-w-0">
-                      <div className="text-xs font-semibold text-slate-900 truncate">{p.title}</div>
-                      <div className="text-[11px] text-slate-500">
+                      <div className="text-xs font-semibold text-slate-900 dark:text-slate-100 truncate">{p.title}</div>
+                      <div className="text-[11px] text-slate-500 dark:text-slate-400">
                         {p.authors[0]} · {p.soldDays6m} Sold Days
                       </div>
                     </div>
                   </div>
-                  <div className="text-right shrink-0 text-xs">
-                    <div className="font-bold text-emerald-700">{fmtCompactRank(p.currentRank)}</div>
-                    <div className="text-[11px] text-slate-400">ASR {fmtCompactRank(p.asr6m)}</div>
+                  <div className="text-right shrink-0 text-xs tabular-nums">
+                    <div className="font-bold text-emerald-700 dark:text-emerald-400">{fmtCompactRank(p.currentRank)}</div>
+                    <div className="text-[11px] text-slate-400 dark:text-slate-500">ASR {fmtCompactRank(p.asr6m)}</div>
                   </div>
                 </button>
               ))}
@@ -977,20 +983,20 @@ export const KeepaExplorerPage: React.FC<KeepaExplorerPageProps> = ({
       {/* VIEW 5: SELLER LOOKUP */}
       {subView === 'sellers' && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-          <div className="lg:col-span-4 bg-white rounded-2xl border border-slate-200 p-4 space-y-2">
-            <div className="text-xs font-bold uppercase text-slate-400">Tracked Sellers</div>
+          <div className="lg:col-span-4 bp-card p-4 space-y-2">
+            <div className="text-xs font-bold uppercase text-slate-400 dark:text-slate-500">Tracked Sellers</div>
             {sellerDirectory.map((s) => (
               <button
                 key={s.sellerId}
                 onClick={() => setSelectedSellerName(s.sellerName)}
                 className={`w-full text-left p-2.5 rounded-xl border text-xs ${
                   currentSeller?.sellerName === s.sellerName
-                    ? 'border-brand-500 bg-brand-50'
-                    : 'border-slate-100 hover:bg-slate-50'
+                    ? 'border-brand-500 bg-brand-50 dark:border-indigo-400 dark:bg-indigo-500/15'
+                    : 'border-slate-100 dark:border-[#232838] hover:bg-slate-50 dark:hover:bg-[#1C202E]'
                 }`}
               >
-                <div className="font-bold text-slate-900">{s.sellerName}</div>
-                <div className="text-slate-500 flex justify-between mt-0.5">
+                <div className="font-bold text-slate-900 dark:text-slate-100">{s.sellerName}</div>
+                <div className="text-slate-500 dark:text-slate-400 flex justify-between mt-0.5">
                   <span>
                     {s.rating}% positive · {s.count.toLocaleString()} ratings
                   </span>
@@ -1000,35 +1006,35 @@ export const KeepaExplorerPage: React.FC<KeepaExplorerPageProps> = ({
             ))}
           </div>
           {currentSeller && (
-            <div className="lg:col-span-8 bg-white rounded-2xl border border-slate-200 p-5 space-y-4">
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+            <div className="lg:col-span-8 bp-card p-5 space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 dark:border-[#232838] pb-3">
                 <div>
-                  <h2 className="text-lg font-bold text-slate-900">{currentSeller.sellerName}</h2>
-                  <div className="text-xs text-slate-500 font-mono">
+                  <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100">{currentSeller.sellerName}</h2>
+                  <div className="text-xs text-slate-500 dark:text-slate-400 font-mono">
                     Seller ID: {currentSeller.sellerId} · Channel: {currentSeller.channel}
                   </div>
                 </div>
-                <div className="flex items-center gap-1.5 text-xs font-bold text-amber-600 bg-amber-50 px-3 py-1.5 rounded-xl">
+                <div className="flex items-center gap-1.5 text-xs font-bold text-amber-600 dark:text-amber-300 bg-amber-50 dark:bg-amber-500/15 px-3 py-1.5 rounded-xl">
                   <Star className="h-4 w-4 fill-amber-500" />
                   {currentSeller.rating}% positive ({currentSeller.count.toLocaleString()} ratings)
                 </div>
               </div>
-              <div className="divide-y divide-slate-100 text-xs">
+              <div className="divide-y divide-slate-100 dark:divide-[#202536] text-xs">
                 {currentSeller.asins.map((row, idx) => (
                   <div
                     key={`${row.product.asin}-${idx}`}
                     onClick={() => openProductChart(row.product.asin)}
-                    className="py-2.5 flex items-center justify-between gap-2 hover:bg-slate-50 cursor-pointer px-2 rounded-lg"
+                    className="py-2.5 flex items-center justify-between gap-2 hover:bg-slate-50 dark:hover:bg-[#1C202E] cursor-pointer px-2 rounded-lg"
                   >
                     <div className="min-w-0">
-                      <div className="font-semibold text-slate-900 truncate">
+                      <div className="font-semibold text-slate-900 dark:text-slate-100 truncate">
                         {row.product.title}
                       </div>
-                      <div className="text-slate-500">
+                      <div className="text-slate-500 dark:text-slate-400">
                         {row.condition.replace(/_/g, ' ')} {row.isBb && '· Holds Buy Box 🏆'}
                       </div>
                     </div>
-                    <div className="font-bold text-slate-900 shrink-0">
+                    <div className="font-bold text-slate-900 dark:text-slate-100 shrink-0 tabular-nums">
                       {fmtMoney(row.priceCents)}
                     </div>
                   </div>
@@ -1041,16 +1047,16 @@ export const KeepaExplorerPage: React.FC<KeepaExplorerPageProps> = ({
 
       {/* VIEW 6: TRACKING & ALERTS */}
       {subView === 'alerts' && (
-        <div className="bg-white rounded-2xl border border-slate-200 p-5 space-y-3">
-          <div className="font-bold text-sm text-slate-900">
+        <div className="bp-card p-5 space-y-3">
+          <div className="font-bold text-sm text-slate-900 dark:text-slate-100">
             Active Price &amp; Sales Rank Alerts ({snapshot.alerts.length})
           </div>
-          <div className="divide-y divide-slate-100 text-xs">
+          <div className="divide-y divide-slate-100 dark:divide-[#202536] text-xs">
             {snapshot.alerts.map((a) => (
               <div key={a.id} className="py-3 flex flex-wrap items-center justify-between gap-3">
                 <div>
-                  <div className="font-semibold text-slate-900">{a.title}</div>
-                  <div className="text-slate-500">
+                  <div className="font-semibold text-slate-900 dark:text-slate-100">{a.title}</div>
+                  <div className="text-slate-500 dark:text-slate-400">
                     Trigger when <strong>{a.metric}</strong> ≤{' '}
                     <strong>
                       {a.metric === 'SALES_RANK' ? fmtRank(a.targetValue) : fmtMoney(a.targetValue)}
@@ -1062,21 +1068,21 @@ export const KeepaExplorerPage: React.FC<KeepaExplorerPageProps> = ({
                   <span
                     className={`px-2.5 py-0.5 rounded-full font-bold ${
                       a.triggered
-                        ? 'bg-emerald-100 text-emerald-700'
-                        : 'bg-slate-100 text-slate-600'
+                        ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300'
+                        : 'bg-slate-100 text-slate-600 dark:bg-[#222738] dark:text-slate-300'
                     }`}
                   >
                     {a.triggered ? 'TRIGGERED' : 'WATCHING'}
                   </span>
                   <button
                     onClick={() => openProductChart(a.asin)}
-                    className="px-2.5 py-1 rounded-lg border border-slate-200 font-semibold hover:bg-slate-50"
+                    className="px-2.5 py-1 rounded-lg bp-btn-ghost font-semibold"
                   >
                     Chart
                   </button>
                   <button
                     onClick={() => onDeleteAlert(a.id)}
-                    className="p-1.5 rounded-lg text-rose-600 hover:bg-rose-50"
+                    className="p-1.5 rounded-lg text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/15"
                     aria-label="Delete alert"
                   >
                     <Trash2 className="h-4 w-4" />

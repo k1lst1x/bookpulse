@@ -124,24 +124,24 @@ export const SorterPage: React.FC<{ snapshot: WorkspaceSnapshot }> = ({ snapshot
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl sm:text-2xl font-bold text-slate-900">
+          <h1 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-slate-100">
             Bookz Pro Sorter &amp; SBYB Routing
           </h1>
-          <p className="text-sm text-slate-500">
+          <p className="text-sm text-slate-500 dark:text-slate-400">
             High-speed intake routing into FBA, FBM, Sell-Back-Your-Book (SBYB), or Recycle bins
           </p>
         </div>
         <button
           onClick={() => setSoundOn((s) => !s)}
-          className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs font-semibold"
+          className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bp-btn-ghost text-xs font-semibold"
         >
-          {soundOn ? <Volume2 className="h-4 w-4 text-brand-600" /> : <VolumeX className="h-4 w-4" />}
+          {soundOn ? <Volume2 className="h-4 w-4 text-brand-600 dark:text-indigo-400" /> : <VolumeX className="h-4 w-4" />}
           Audio Cues: {soundOn ? 'ON' : 'OFF'}
         </button>
       </div>
 
       {/* Quick Sort Bar */}
-      <div className="bg-white rounded-2xl border border-slate-200 p-4 space-y-3">
+      <div className="bp-card p-4 space-y-3">
         <div className="flex flex-wrap gap-3 items-center">
           <form
             onSubmit={(e) => {
@@ -164,25 +164,25 @@ export const SorterPage: React.FC<{ snapshot: WorkspaceSnapshot }> = ({ snapshot
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Scan barcode or enter ISBN/ASIN to sort..."
-              className="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-brand-600 focus:outline-none"
+              className="flex-1 bp-input px-3 py-2 text-sm"
             />
             <button
               type="submit"
-              className="px-4 py-2 rounded-xl bg-brand-600 text-white text-sm font-semibold hover:bg-brand-700"
+              className="px-4 py-2 rounded-xl bg-brand-600 dark:bg-indigo-500 text-white text-sm font-semibold hover:bg-brand-700 dark:hover:bg-indigo-400"
             >
               Route Book
             </button>
           </form>
 
           <div className="flex items-center gap-2 text-xs">
-            <span className="text-slate-500 font-semibold">SBYB Offer %:</span>
+            <span className="text-slate-500 dark:text-slate-400 font-semibold">SBYB Offer %:</span>
             <input
               type="number"
               min="10"
               max="70"
               value={sbybRatePct}
               onChange={(e) => setSbybRatePct(Number(e.target.value) || 35)}
-              className="w-16 rounded-lg border border-slate-300 px-2 py-1.5 text-center font-semibold"
+              className="w-16 bp-input px-2 py-1.5 text-center font-semibold"
             />
           </div>
         </div>
@@ -192,7 +192,7 @@ export const SorterPage: React.FC<{ snapshot: WorkspaceSnapshot }> = ({ snapshot
             <button
               key={b.asin}
               onClick={() => routeBook(b)}
-              className="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-brand-50 text-xs font-medium text-slate-700 truncate max-w-[220px]"
+              className="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-brand-50 dark:bg-[#1C202E] dark:hover:bg-indigo-500/20 text-xs font-medium text-slate-700 dark:text-slate-200 truncate max-w-[220px]"
             >
               Sort: {b.title}
             </button>
@@ -213,7 +213,7 @@ export const SorterPage: React.FC<{ snapshot: WorkspaceSnapshot }> = ({ snapshot
             </div>
             <div className="text-right">
               <div className="text-xs uppercase font-bold opacity-85">Est. Value</div>
-              <div className="text-2xl font-extrabold">{fmtMoney(lastDecision.valueCents)}</div>
+              <div className="text-2xl font-extrabold tabular-nums">{fmtMoney(lastDecision.valueCents)}</div>
             </div>
           </div>
           <div className="mt-4 pt-3 border-t border-white/20 text-sm">
@@ -226,24 +226,24 @@ export const SorterPage: React.FC<{ snapshot: WorkspaceSnapshot }> = ({ snapshot
       {/* Session Throughput Counts */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         {(['FBA', 'FBM', 'SBYB', 'RECYCLE'] as const).map((b) => (
-          <div key={b} className="bg-white rounded-2xl border border-slate-200 p-4 text-center">
-            <div className="text-xs font-bold uppercase text-slate-500">{b} Bin</div>
-            <div className="text-2xl font-extrabold text-slate-900 mt-1">{counts[b]}</div>
+          <div key={b} className="bp-card p-4 text-center">
+            <div className="text-xs font-bold uppercase text-slate-500 dark:text-slate-400">{b} Bin</div>
+            <div className="text-2xl font-extrabold text-slate-900 dark:text-slate-100 mt-1 tabular-nums">{counts[b]}</div>
           </div>
         ))}
       </div>
 
       {sessionLogs.length > 0 && (
-        <div className="bg-white rounded-2xl border border-slate-200 p-4">
-          <div className="text-xs font-bold uppercase text-slate-500 mb-2">
+        <div className="bp-card p-4">
+          <div className="text-xs font-bold uppercase text-slate-500 dark:text-slate-400 mb-2">
             Sorting Session History ({sessionLogs.length})
           </div>
-          <div className="divide-y divide-slate-100 text-xs">
+          <div className="divide-y divide-slate-100 dark:divide-[#202536] text-xs">
             {sessionLogs.map((l) => (
               <div key={l.id} className="py-2 flex items-center justify-between gap-2">
-                <div className="truncate font-medium text-slate-800">{l.title}</div>
+                <div className="truncate font-medium text-slate-800 dark:text-slate-200">{l.title}</div>
                 <div className="flex items-center gap-2 shrink-0">
-                  <span className="font-semibold text-slate-600">{fmtMoney(l.valueCents)}</span>
+                  <span className="font-semibold text-slate-600 dark:text-slate-300 tabular-nums">{fmtMoney(l.valueCents)}</span>
                   <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${bucketStyle(l.bucket)}`}>
                     {l.bucket}
                   </span>

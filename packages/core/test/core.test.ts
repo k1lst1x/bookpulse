@@ -5,10 +5,15 @@ import {
   buildSeedInventory,
   calculateBookFees,
   calculateFbaFulfillmentFeeCents,
+  computeDashboardSummary,
   computeSoldDaysFromSeries,
   decodeKeepaCsvStream,
+  DEFAULT_DAILY_SALES,
+  DEFAULT_REFUND_CLAIMS,
   DEFAULT_REPRICER_RULES,
   DEFAULT_SETTINGS,
+  DEFAULT_SOLD_TODAY,
+  DEFAULT_TASKS,
   DEFAULT_TRIGGERS,
   evaluateTriggers,
   isbn10ToIsbn13,
@@ -19,6 +24,7 @@ import {
   repriceInventoryItem,
   resolveProductByQuery,
   solveFloorPriceForMinPayout,
+  syncInventoryHealthTags,
   unixMsToKeepaMinutes,
 } from '../dist/index.js';
 
@@ -201,5 +207,97 @@ describe('@bookpulse/core Triggers & Repricer', () => {
       DEFAULT_SETTINGS
     );
     assert.ok(res.updatedItem.currentPriceCents >= 2800);
+  });
+});
+
+describe('@bookpulse/core dashboard summary', () => {
+  it('computes Min/Max, Buy Box, Distribution, Age/ASR Donuts, Repricing, and 7-day sales sync', () => {
+    const inventory = buildSeedInventory(buildSeedCatalog());
+    const summary = computeDashboardSummary({
+      inventory,
+      soldToday: DEFAULT_SOLD_TODAY,
+      dailySalesHistory: DEFAULT_DAILY_SALES,
+      repriceAudit: [
+        {
+          id: 'audit-today',
+          inventoryId: inventory[0].id,
+          sku: inventory[0].sku,
+          title: inventory[0].title,
+          oldPriceCents: 2900,
+          newPriceCents: 3100,
+          reason: 'Unit test reprice',
+          timestamp: new Date().toISOString(),
+        },
+      ],
+      settings: DEFAULT_SETTINGS,
+      refundClaims: DEFAULT_REFUND_CLAIMS,
+      tasks: DEFAULT_TASKS,
+    });
+
+    assert.ok(summary.inventoryUnits.total > 0);
+    assert.equal(summary.minMaxReport.activeSkus, inventory.filter((i) => i.status === 'ACTIVE').length);
+    assert.ok(summary.minMaxReport.minSetCount > 0);
+    assert.ok(summary.minMaxReport.atMinCount >= 1);
+    assert.ok(summary.minMaxReport.maxSetCount > 0);
+    assert.ok(summary.health.highPriceErrors >= 1);
+
+    assert.equal(
+      summary.buyBoxReport.winCount + summary.buyBoxReport.lostCount + summary.buyBoxReport.noBuyBoxCount,
+      summary.minMaxReport.activeSkus
+    );
+    assert.ok(summary.buyBoxReport.noBuyBoxCount >= 1);
+    assert.equal(summary.distribution.bookPct + summary.distribution.otherPct, 100);
+    assert.equal(summary.distribution.fbaPct + summary.distribution.fbmPct, 100);
+    assert.equal(summary.distribution.newPct + summary.distribution.usedPct, 100);
+
+    const ageUnitsTotal =
+      summary.ageReport.byUnits['0-6m'] + summary.ageReport.byUnits['6-12m'] + summary.ageReport.byUnits['12m+'];
+    const ageSkusTotal =
+      summary.ageReport.bySkus['0-6m'] + summary.ageReport.bySkus['6-12m'] + summary.ageReport.bySkus['12m+'];
+    assert.ok(ageUnitsTotal > 0);
+    assert.equal(ageSkusTotal, summary.minMaxReport.activeSkus);
+    assert.ok(summary.ageReport.bySkus['12m+'] >= 1);
+
+    const asrSkusTotal =
+      summary.asrReport.bySkus['0-500k'] +
+      summary.asrReport.bySkus['500k-1m'] +
+      summary.asrReport.bySkus['1m-2m'] +
+      summary.asrReport.bySkus['2m+'];
+    assert.equal(asrSkusTotal, summary.minMaxReport.activeSkus);
+
+    assert.equal(summary.repricingReport.repricesToday, 1);
+    assert.ok(summary.repricingReport.lastRepriceAt !== null);
+
+    // Final daily sales point stays synchronized with live soldToday totals
+    assert.equal(summary.dailySales.length, DEFAULT_DAILY_SALES.length);
+    const lastBar = summary.dailySales[summary.dailySales.length - 1];
+    assert.equal(lastBar.revenueCents, summary.financials.todayRevenueCents);
+    assert.equal(lastBar.units, summary.financials.todayUnits);
+  });
+
+  it('synchronizes SKU health tags accurately after price edits, locks, and floor changes', () => {
+    const catalog = buildSeedCatalog();
+    const inventory = buildSeedInventory(catalog);
+    const knuth = inventory.find((i) => i.sku === 'BP-KNTH-023');
+    assert.ok(knuth);
+    const knuthProd = catalog.find((p) => p.asin === knuth.asin);
+
+    // Lowering price within maxPrice clears HIGH_PRICE_ALERT while preserving SUPPRESSED_BUY_BOX
+    const cooled = syncInventoryHealthTags(
+      { ...knuth, currentPriceCents: 6200, manualPriceLock: true },
+      knuthProd,
+      DEFAULT_SETTINGS
+    );
+    assert.equal(cooled.tags.includes('HIGH_PRICE_ALERT'), false);
+    assert.equal(cooled.tags.includes('MANUAL_LOCK'), true);
+    assert.equal(cooled.tags.includes('SUPPRESSED_BUY_BOX'), true);
+
+    // Dropping below Global Payout Limit triggers BELOW_PAYOUT_LIMIT
+    const floored = syncInventoryHealthTags(
+      { ...knuth, currentPriceCents: 800, holdsBuyBox: false },
+      knuthProd,
+      DEFAULT_SETTINGS
+    );
+    assert.equal(floored.tags.includes('BELOW_PAYOUT_LIMIT'), true);
   });
 });

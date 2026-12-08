@@ -3,12 +3,14 @@ import {
   computeSoldDaysFromSeries,
   isbn13ToIsbn10,
 } from './keepa.js';
+import { calculateBookFees } from './fees.js';
 import type {
   AppSettings,
   BindingType,
   BookCategory,
   BookProduct,
   BuyBoxSellerStat,
+  DailySalesPoint,
   DashboardTask,
   FbaShipmentBatch,
   InventoryItem,
@@ -1129,6 +1131,7 @@ export function buildSeedCatalog(anchorMs = Date.UTC(2026, 11, 1, 10, 0, 0)): Bo
 }
 
 export const DEFAULT_SETTINGS: AppSettings = {
+  storeName: 'BookPulse Store',
   dataMode: 'demo',
   offlineDbMode: false,
   offlineDbSyncedAt: '2026-12-01T08:00:00.000Z',
@@ -1293,6 +1296,7 @@ export function buildSeedInventory(products: BookProduct[]): InventoryItem[] {
     holdsBb: boolean;
     rule: string;
     lock?: boolean;
+    suppressed?: boolean;
     channels?: InventoryItem['marketplaces'];
   }> = [
     { sku: 'BP-DDIA-001', asin: '1491950358', cond: 'USED_VERY_GOOD', channel: 'FBA', status: 'ACTIVE', qty: [3, 1, 0], cost: 800, price: 3490, min: 2200, max: 5200, shelf: 'FBA-IND4', age: 18, holdsBb: true, rule: 'rule-fast-movers' },
@@ -1312,16 +1316,29 @@ export function buildSeedInventory(products: BookProduct[]): InventoryItem[] {
     { sku: 'BP-BLUE-015', asin: '1647082757', cond: 'USED_VERY_GOOD', channel: 'FBA', status: 'INBOUND', qty: [0, 0, 3], cost: 500, price: 2650, min: 1600, max: 3900, shelf: 'FBA-INBOUND', age: 4, holdsBb: false, rule: 'rule-fast-movers' },
     { sku: 'BP-ROAD-016', asin: '0307277674', cond: 'USED_GOOD', channel: 'FBA', status: 'ACTIVE', qty: [2, 0, 0], cost: 150, price: 895, min: 850, max: 1495, shelf: 'FBA-ONT8', age: 52, holdsBb: false, rule: 'rule-fast-movers' }, // Below Global Payout Limit!
     { sku: 'BP-HABI-017', asin: '081298160X', cond: 'USED_ACCEPTABLE', channel: 'FBA', status: 'ACTIVE', qty: [1, 0, 0], cost: 100, price: 799, min: 750, max: 1400, shelf: 'FBA-ONT8', age: 215, holdsBb: false, rule: 'rule-fast-movers' }, // Below Global Payout Limit + Aging >180!
-    { sku: 'BP-MILL-018', asin: '0874775175', cond: 'USED_GOOD', channel: 'FBA', status: 'ACTIVE', qty: [1, 0, 0], cost: 200, price: 1190, min: 990, max: 2495, shelf: 'FBA-CMH1', age: 268, holdsBb: false, rule: 'rule-long-tail' }, // Dead stock >260d!
+    { sku: 'BP-MILL-018', asin: '0874775175', cond: 'USED_GOOD', channel: 'FBA', status: 'ACTIVE', qty: [1, 0, 0], cost: 200, price: 1190, min: 990, max: 2495, shelf: 'FBA-CMH1', age: 268, holdsBb: false, rule: 'rule-long-tail', suppressed: true }, // Dead stock >260d!
     { sku: 'BP-ALBR-019', asin: '030005579X', cond: 'USED_VERY_GOOD', channel: 'FBM', status: 'ACTIVE', qty: [2, 0, 0], cost: 250, price: 1490, min: 1100, max: 2195, shelf: 'C-02-D4', age: 31, holdsBb: true, rule: 'rule-fast-movers', channels: ['Amazon', 'AbeBooks'] },
     { sku: 'BP-TUFT-020', asin: '0961392142', cond: 'USED_LIKE_NEW', channel: 'FBA', status: 'ACTIVE', qty: [1, 0, 0], cost: 600, price: 2990, min: 2100, max: 4200, shelf: 'FBA-IND4', age: 19, holdsBb: true, rule: 'rule-fast-movers', lock: true },
+    { sku: 'BP-ZERO-021', asin: '1591846447', cond: 'NEW', channel: 'FBA', status: 'ACTIVE', qty: [3, 0, 0], cost: 900, price: 2150, min: 1600, max: 2800, shelf: 'FBA-IND4', age: 24, holdsBb: true, rule: 'rule-fast-movers' },
+    { sku: 'BP-ASTR-022', asin: '1465475931', cond: 'NEW', channel: 'FBM', status: 'ACTIVE', qty: [1, 0, 0], cost: 850, price: 1990, min: 1950, max: 2900, shelf: 'D-03-A2', age: 412, holdsBb: false, rule: 'rule-fast-movers', channels: ['Amazon', 'eBay'] },
+    { sku: 'BP-KNTH-023', asin: '0201896834', cond: 'USED_GOOD', channel: 'FBA', status: 'ACTIVE', qty: [1, 1, 0], cost: 1900, price: 8950, min: 4200, max: 8500, shelf: 'FBA-MDW2', age: 95, holdsBb: false, rule: 'rule-fast-movers', suppressed: true },
   ];
 
   return rows.map((r) => {
     const p = pick(r.asin);
+    const fees = calculateBookFees({
+      salePriceCents: r.price,
+      buyCostCents: r.cost,
+      weightOz: p.weightOz,
+      dimensionsIn: p.dimensionsIn,
+      channel: r.channel,
+      settings: DEFAULT_SETTINGS,
+    });
     const tags: InventoryItem['tags'] = [];
     if (r.holdsBb) tags.push('WINNING_BUY_BOX');
-    if (r.price < 1090 && r.channel === 'FBA') tags.push('BELOW_PAYOUT_LIMIT');
+    if (fees.netPayoutCents < DEFAULT_SETTINGS.globalPayoutLimitCents) tags.push('BELOW_PAYOUT_LIMIT');
+    if (r.max > 0 && r.price > r.max) tags.push('HIGH_PRICE_ALERT');
+    if (r.suppressed) tags.push('SUPPRESSED_BUY_BOX');
     if (r.age >= 180) tags.push('AGING_180_PLUS');
     if (r.lock) tags.push('MANUAL_LOCK');
 
@@ -1488,7 +1505,7 @@ export const DEFAULT_SHIPMENTS: FbaShipmentBatch[] = [
 export const DEFAULT_TASKS: DashboardTask[] = [
   {
     id: 'TSK-1',
-    title: 'Review 2 SKUs priced below $4.00 Global Payout Limit',
+    title: 'Review 3 SKUs priced below $4.00 Global Payout Limit',
     category: 'REPRICING',
     priority: 'HIGH',
     done: false,
@@ -1496,7 +1513,7 @@ export const DEFAULT_TASKS: DashboardTask[] = [
   },
   {
     id: 'TSK-2',
-    title: 'Create FBA removal order for 3 aging (>180d) books before LTSF',
+    title: 'Create FBA removal order for 4 aging (>180d) FBA books before LTSF',
     category: 'INVENTORY',
     priority: 'HIGH',
     done: false,
@@ -1612,4 +1629,21 @@ export const DEFAULT_SOLD_TODAY: SoldTodayRecord[] = [
     netProfitCents: 632,
     soldAt: '2026-12-01T05:19:00.000Z',
   },
+];
+
+export const DEFAULT_DAILY_SALES: DailySalesPoint[] = [
+  { date: '2026-11-18', label: 'Nov 18', revenueCents: 11420, profitCents: 4290, units: 4 },
+  { date: '2026-11-19', label: 'Nov 19', revenueCents: 18650, profitCents: 7140, units: 6 },
+  { date: '2026-11-20', label: 'Nov 20', revenueCents: 9840, profitCents: 3560, units: 3 },
+  { date: '2026-11-21', label: 'Nov 21', revenueCents: 22480, profitCents: 8920, units: 7 },
+  { date: '2026-11-22', label: 'Nov 22', revenueCents: 16290, profitCents: 6180, units: 5 },
+  { date: '2026-11-23', label: 'Nov 23', revenueCents: 13900, profitCents: 5120, units: 4 },
+  { date: '2026-11-24', label: 'Nov 24', revenueCents: 19840, profitCents: 7740, units: 6 },
+  { date: '2026-11-25', label: 'Nov 25', revenueCents: 8940, profitCents: 3120, units: 3 },
+  { date: '2026-11-26', label: 'Nov 26', revenueCents: 15820, profitCents: 6040, units: 5 },
+  { date: '2026-11-27', label: 'Nov 27', revenueCents: 24910, profitCents: 9650, units: 7 },
+  { date: '2026-11-28', label: 'Nov 28', revenueCents: 17460, profitCents: 6810, units: 5 },
+  { date: '2026-11-29', label: 'Nov 29', revenueCents: 14320, profitCents: 5390, units: 4 },
+  { date: '2026-11-30', label: 'Nov 30', revenueCents: 19250, profitCents: 7490, units: 6 },
+  { date: '2026-12-01', label: 'Today', revenueCents: 15020, profitCents: 5815, units: 4 },
 ];

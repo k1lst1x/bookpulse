@@ -63,10 +63,14 @@ export const App: React.FC = () => {
     setActiveTab(tab);
     setStockTagFilter(filterTag);
     window.location.hash = `#/${tab}`;
+    window.scrollTo({ top: 0, behavior: 'auto' });
   }, []);
 
   useEffect(() => {
-    const onHash = () => setActiveTab(readTabFromHash());
+    const onHash = () => {
+      setActiveTab(readTabFromHash());
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    };
     window.addEventListener('hashchange', onHash);
     return () => window.removeEventListener('hashchange', onHash);
   }, []);
@@ -77,7 +81,7 @@ export const App: React.FC = () => {
 
   if (!snapshot) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-50 text-slate-600 text-sm">
+      <div className="min-h-screen flex items-center justify-center bg-slate-50 dark:bg-[#0B0D13] text-slate-600 dark:text-slate-400 text-sm">
         Loading BookPulse workspace...
       </div>
     );
@@ -134,6 +138,8 @@ export const App: React.FC = () => {
             onToggleTask={async (id) => {
               setSnapshot(await bookPulseClient.toggleTask(id));
             }}
+            onRunReprice={() => void handleRunReprice()}
+            repricerRunning={repricerRunning}
           />
         )}
 

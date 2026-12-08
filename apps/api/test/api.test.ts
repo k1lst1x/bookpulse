@@ -122,10 +122,58 @@ describe('BookPulse REST API + SQLite integration', () => {
     assert.equal(healthRes.status, 200);
     const bootRes = await fetch(`${baseUrl}/api/bootstrap`);
     assert.equal(bootRes.status, 200);
-    const boot = (await bootRes.json()) as { catalog: unknown[]; inventory: unknown[]; dashboard: { inventoryUnits: { total: number } } };
+    const boot = (await bootRes.json()) as {
+      catalog: unknown[];
+      inventory: unknown[];
+      settings: { storeName?: string };
+      dashboard: {
+        inventoryUnits: { total: number };
+        minMaxReport: { activeSkus: number; atMinCount: number };
+        buyBoxReport: { winPct: number; lostPct: number; noBuyBoxPct: number };
+        distribution: { fbaPct: number; fbmPct: number; newPct: number; usedPct: number };
+        ageReport: { bySkus: { '0-6m': number; '6-12m': number; '12m+': number } };
+        asrReport: { bySkus: { '0-500k': number; '500k-1m': number; '1m-2m': number; '2m+': number } };
+        repricingReport: { repricesToday: number };
+        dailySales: Array<{ date: string; revenueCents: number; units: number }>;
+      };
+    };
     assert.ok(boot.catalog.length >= 25);
-    assert.ok(boot.inventory.length >= 18);
+    assert.ok(boot.inventory.length >= 20);
     assert.ok(boot.dashboard.inventoryUnits.total > 0);
+    assert.ok(boot.dashboard.minMaxReport.activeSkus >= 20);
+    assert.ok(boot.dashboard.minMaxReport.atMinCount >= 1);
+    assert.equal(boot.dashboard.distribution.fbaPct + boot.dashboard.distribution.fbmPct, 100);
+    assert.equal(boot.dashboard.distribution.newPct + boot.dashboard.distribution.usedPct, 100);
+    assert.ok(boot.dashboard.dailySales.length >= 7);
+
+    const dashRes = await fetch(`${baseUrl}/api/dashboard`);
+    assert.equal(dashRes.status, 200);
+    const dash = (await dashRes.json()) as typeof boot.dashboard;
+    assert.equal(dash.minMaxReport.activeSkus, boot.dashboard.minMaxReport.activeSkus);
+    assert.ok(dash.ageReport.bySkus['12m+'] >= 1);
+    assert.equal(
+      dash.asrReport.bySkus['0-500k'] +
+        dash.asrReport.bySkus['500k-1m'] +
+        dash.asrReport.bySkus['1m-2m'] +
+        dash.asrReport.bySkus['2m+'],
+      dash.minMaxReport.activeSkus
+    );
+
+    const patchRes = await fetch(`${baseUrl}/api/settings`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ storeName: 'BookPulse Test Store' }),
+    });
+    assert.equal(patchRes.status, 200);
+    const updatedSettings = (await patchRes.json()) as { storeName?: string };
+    assert.equal(updatedSettings.storeName, 'BookPulse Test Store');
+
+    // Restore default storeName for clean state
+    await fetch(`${baseUrl}/api/settings`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ storeName: boot.settings.storeName ?? 'ANZ Holding' }),
+    });
   });
 
   it('scans ISBN-13 barcode, publishes listing to FBA batch, runs repricer, and submits refund claim', async () => {
@@ -163,6 +211,16 @@ describe('BookPulse REST API + SQLite integration', () => {
     assert.equal(repriceRes.status, 200);
     const repriced = (await repriceRes.json()) as { repricedCount: number };
     assert.ok(repriced.repricedCount >= 1);
+
+    const patchInvRes = await fetch(`${baseUrl}/api/inventory/BP-KNTH-023`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ currentPriceCents: 6500, manualPriceLock: true }),
+    });
+    assert.equal(patchInvRes.status, 200);
+    const updatedKnuth = (await patchInvRes.json()) as { tags: string[] };
+    assert.equal(updatedKnuth.tags.includes('HIGH_PRICE_ALERT'), false);
+    assert.equal(updatedKnuth.tags.includes('MANUAL_LOCK'), true);
 
     const claimRes = await fetch(`${baseUrl}/api/refunds/CLM-2041/submit`, { method: 'POST' });
     assert.equal(claimRes.status, 200);

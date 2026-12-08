@@ -1,4 +1,4 @@
-import { solveFloorPriceForMinPayout } from './fees.js';
+import { calculateBookFees, solveFloorPriceForMinPayout } from './fees.js';
 import type {
   AppSettings,
   BookProduct,
@@ -45,7 +45,9 @@ export function computeHealthTags(
   const tags: SkuHealthTag[] = [];
   if (item.holdsBuyBox) tags.push('WINNING_BUY_BOX');
   if (item.currentPriceCents < payoutFloorCents) tags.push('BELOW_PAYOUT_LIMIT');
-  if (item.currentPriceCents > item.maxPriceCents) tags.push('HIGH_PRICE_ALERT');
+  if (item.maxPriceCents > 0 && item.currentPriceCents > item.maxPriceCents) {
+    tags.push('HIGH_PRICE_ALERT');
+  }
   if (item.ageDays >= 180) tags.push('AGING_180_PLUS');
   if (item.manualPriceLock) tags.push('MANUAL_LOCK');
   if (
@@ -58,6 +60,36 @@ export function computeHealthTags(
   const hasBuyBox = product?.offers.some((o) => o.isBuyBoxWinner) ?? item.holdsBuyBox;
   if (!hasBuyBox) tags.push('SUPPRESSED_BUY_BOX');
   return tags;
+}
+
+/**
+ * Recomputes SKU health badges consistently with computeDashboardSummary after manual edits,
+ * bulk actions, new listings, or Global Payout Limit updates.
+ */
+export function syncInventoryHealthTags(
+  item: InventoryItem,
+  product: BookProduct | undefined,
+  settings: AppSettings
+): InventoryItem {
+  const fees = calculateBookFees({
+    salePriceCents: item.currentPriceCents,
+    buyCostCents: item.buyCostCents,
+    weightOz: item.weightOz,
+    dimensionsIn: product?.dimensionsIn,
+    channel: item.channel,
+    settings,
+  });
+  const payoutSentinel =
+    fees.netPayoutCents < settings.globalPayoutLimitCents ? item.currentPriceCents + 1 : 0;
+  const tags = computeHealthTags(item, payoutSentinel, product);
+  if (
+    item.tags.includes('SUPPRESSED_BUY_BOX') &&
+    !item.holdsBuyBox &&
+    !tags.includes('SUPPRESSED_BUY_BOX')
+  ) {
+    tags.push('SUPPRESSED_BUY_BOX');
+  }
+  return { ...item, tags };
 }
 
 /**

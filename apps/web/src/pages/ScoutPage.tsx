@@ -189,15 +189,15 @@ export const ScoutPage: React.FC<ScoutPageProps> = ({
       {/* Bookzy Header & Sub-Tabs */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
-          <h1 className="text-xl sm:text-2xl font-bold text-slate-900">
+          <h1 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-slate-100">
             Bookzy Mobile Scout &amp; Trigger Engine
           </h1>
-          <p className="text-sm text-slate-500">
+          <p className="text-sm text-slate-500 dark:text-slate-400">
             Instant barcode scouting · 6mo ASR &amp; Sold Days · Top-Tier Triggers · Offline Database
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-1 bg-white border border-slate-200 rounded-xl p-1 self-start">
+        <div className="flex flex-wrap items-center gap-1 bg-white dark:bg-[#161923] border border-slate-200 dark:border-[#232838] rounded-xl p-1 self-start">
           {(
             [
               { id: 'scan', label: 'Scan' },
@@ -211,8 +211,8 @@ export const ScoutPage: React.FC<ScoutPageProps> = ({
               onClick={() => setSubTab(t.id)}
               className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors ${
                 subTab === t.id
-                  ? 'bg-brand-600 text-white'
-                  : 'text-slate-600 hover:bg-slate-100'
+                  ? 'bg-brand-600 dark:bg-indigo-500 text-white'
+                  : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-[#1C202E]'
               }`}
             >
               {t.label}
@@ -227,7 +227,7 @@ export const ScoutPage: React.FC<ScoutPageProps> = ({
           {/* Left / Main Scout Card */}
           <div className="lg:col-span-8 space-y-4">
             {/* Search & Scan Bar */}
-            <div className="bg-white rounded-2xl border border-slate-200 p-4 space-y-3">
+            <div className="bp-card p-4 space-y-3">
               <form
                 onSubmit={(e) => {
                   e.preventDefault();
@@ -235,20 +235,20 @@ export const ScoutPage: React.FC<ScoutPageProps> = ({
                 }}
                 className="flex flex-wrap sm:flex-nowrap gap-2"
               >
-                <div className="flex-1 min-w-[200px] flex items-center bg-slate-100 rounded-xl px-3 py-2 border border-slate-200 focus-within:border-brand-600 focus-within:bg-white">
-                  <Search className="h-4 w-4 text-slate-400 mr-2 shrink-0" />
+                <div className="flex-1 min-w-[200px] flex items-center bg-slate-100 dark:bg-[#11141D] rounded-xl px-3 py-2 border border-slate-200 dark:border-[#2A3044] focus-within:border-brand-600 dark:focus-within:border-indigo-400 focus-within:bg-white dark:focus-within:bg-[#181C29]">
+                  <Search className="h-4 w-4 text-slate-400 dark:text-slate-500 mr-2 shrink-0" />
                   <input
                     type="text"
                     value={query}
                     onChange={(e) => setQuery(e.target.value)}
                     placeholder="Scan ISBN, ASIN, UPC or search title..."
-                    className="w-full bg-transparent text-sm focus:outline-none"
+                    className="w-full bg-transparent text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none"
                   />
                   <button
                     type="button"
                     onClick={startVoiceSearch}
                     title="Voice-to-text search"
-                    className="p-1 text-slate-500 hover:text-brand-600"
+                    className="p-1 text-slate-500 dark:text-slate-400 hover:text-brand-600 dark:hover:text-indigo-300"
                   >
                     <Mic className="h-4 w-4" />
                   </button>
@@ -256,14 +256,14 @@ export const ScoutPage: React.FC<ScoutPageProps> = ({
                     type="button"
                     onClick={onOpenCamera}
                     title="Open Camera Barcode Scanner"
-                    className="p-1 ml-1 text-slate-500 hover:text-brand-600"
+                    className="p-1 ml-1 text-slate-500 dark:text-slate-400 hover:text-brand-600 dark:hover:text-indigo-300"
                   >
                     <Camera className="h-4 w-4" />
                   </button>
                 </div>
                 <button
                   type="submit"
-                  className="px-4 py-2 rounded-xl bg-brand-600 text-white text-sm font-semibold hover:bg-brand-700"
+                  className="px-4 py-2 rounded-xl bg-brand-600 dark:bg-indigo-500 text-white text-sm font-semibold hover:bg-brand-700 dark:hover:bg-indigo-400"
                 >
                   Check Book
                 </button>
@@ -272,7 +272,7 @@ export const ScoutPage: React.FC<ScoutPageProps> = ({
               {/* Quick Sample Switcher + Buy Cost & Channel Controls */}
               <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
                 <div className="flex flex-wrap items-center gap-1.5">
-                  <span className="text-[11px] font-semibold text-slate-400 uppercase mr-1">
+                  <span className="text-[11px] font-semibold text-slate-400 dark:text-slate-500 uppercase mr-1">
                     Samples:
                   </span>
                   {[
@@ -288,7 +288,7 @@ export const ScoutPage: React.FC<ScoutPageProps> = ({
                         setCustomPriceDollars('');
                         void runLookup(s.code, { record: true });
                       }}
-                      className="px-2.5 py-1 rounded-full bg-slate-100 hover:bg-brand-50 hover:text-brand-700 text-[11px] font-medium text-slate-700"
+                      className="px-2.5 py-1 rounded-full bg-slate-100 hover:bg-brand-50 hover:text-brand-700 dark:bg-[#1C202E] dark:hover:bg-indigo-500/20 dark:hover:text-indigo-300 text-[11px] font-medium text-slate-700 dark:text-slate-300"
                     >
                       {s.tag}
                     </button>
@@ -299,8 +299,8 @@ export const ScoutPage: React.FC<ScoutPageProps> = ({
                   <span
                     className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full font-semibold ${
                       snapshot.settings.offlineDbMode
-                        ? 'bg-amber-100 text-amber-800'
-                        : 'bg-sky-100 text-sky-800'
+                        ? 'bg-amber-100 text-amber-800 dark:bg-amber-500/15 dark:text-amber-300'
+                        : 'bg-sky-100 text-sky-800 dark:bg-sky-500/15 dark:text-sky-300'
                     }`}
                   >
                     {snapshot.settings.offlineDbMode ? (
@@ -317,7 +317,7 @@ export const ScoutPage: React.FC<ScoutPageProps> = ({
               </div>
 
               {notFoundMsg && (
-                <div className="rounded-xl bg-rose-50 border border-rose-200 px-3 py-2 text-xs text-rose-700">
+                <div className="rounded-xl bg-rose-50 dark:bg-rose-500/15 border border-rose-200 dark:border-rose-500/30 px-3 py-2 text-xs text-rose-700 dark:text-rose-300">
                   {notFoundMsg}
                 </div>
               )}
@@ -325,7 +325,7 @@ export const ScoutPage: React.FC<ScoutPageProps> = ({
 
             {/* Scan Result Card */}
             {scanResult && (
-              <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs">
+              <div className="bp-card overflow-hidden">
                 {/* Decision Banner (Bookzy Style) */}
                 <div
                   className={`px-5 py-3 flex flex-wrap items-center justify-between gap-2 ${verdictStyle(
@@ -342,7 +342,7 @@ export const ScoutPage: React.FC<ScoutPageProps> = ({
                       · {scanResult.evaluation.matchedRuleName}
                     </span>
                   </div>
-                  <div className="text-sm font-bold">
+                  <div className="text-sm font-bold tabular-nums">
                     Est. Profit:{' '}
                     {scanResult.evaluation.fees.netProfitCents >= 0 ? '+' : ''}
                     {fmtMoney(scanResult.evaluation.fees.netProfitCents)} (
@@ -360,21 +360,21 @@ export const ScoutPage: React.FC<ScoutPageProps> = ({
                       {scanResult.product.binding}
                     </div>
                     <div className="flex-1 min-w-0">
-                      <h2 className="text-base sm:text-lg font-bold text-slate-900 leading-snug">
+                      <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-slate-100 leading-snug">
                         {scanResult.product.title}
                       </h2>
-                      <div className="text-xs text-slate-500 mt-0.5">
+                      <div className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                         {scanResult.product.authors.join(', ')} · {scanResult.product.publisher} (
                         {scanResult.product.publicationYear})
                       </div>
-                      <div className="flex flex-wrap gap-2 mt-2 text-[11px] font-mono text-slate-600">
-                        <span className="bg-slate-100 px-2 py-0.5 rounded">
+                      <div className="flex flex-wrap gap-2 mt-2 text-[11px] font-mono text-slate-600 dark:text-slate-300">
+                        <span className="bg-slate-100 dark:bg-[#1C202E] px-2 py-0.5 rounded">
                           ASIN: {scanResult.product.asin}
                         </span>
-                        <span className="bg-slate-100 px-2 py-0.5 rounded">
+                        <span className="bg-slate-100 dark:bg-[#1C202E] px-2 py-0.5 rounded">
                           ISBN-13: {scanResult.product.isbn13}
                         </span>
-                        <span className="bg-slate-100 px-2 py-0.5 rounded">
+                        <span className="bg-slate-100 dark:bg-[#1C202E] px-2 py-0.5 rounded">
                           Weight: {scanResult.product.weightOz} oz
                         </span>
                       </div>
@@ -383,54 +383,54 @@ export const ScoutPage: React.FC<ScoutPageProps> = ({
 
                   {/* Bookzy Core Metric Trio */}
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                    <div className="rounded-xl bg-slate-50 border border-slate-200 p-3 text-center">
-                      <div className="text-[11px] font-semibold uppercase text-slate-500">
+                    <div className="bp-tile p-3 text-center">
+                      <div className="text-[11px] font-semibold uppercase text-slate-500 dark:text-slate-400">
                         6mo ASR
                       </div>
-                      <div className="text-xl font-extrabold text-slate-900 mt-0.5">
+                      <div className="text-xl font-extrabold text-slate-900 dark:text-slate-100 mt-0.5 tabular-nums">
                         {fmtCompactRank(scanResult.product.asr6m)}
                       </div>
-                      <div className="text-[11px] text-slate-400">
+                      <div className="text-[11px] text-slate-400 dark:text-slate-500">
                         Live {fmtCompactRank(scanResult.product.currentRank)}
                       </div>
                     </div>
 
-                    <div className="rounded-xl bg-slate-50 border border-slate-200 p-3 text-center">
-                      <div className="text-[11px] font-semibold uppercase text-slate-500">
+                    <div className="bp-tile p-3 text-center">
+                      <div className="text-[11px] font-semibold uppercase text-slate-500 dark:text-slate-400">
                         Sold Days (6m)
                       </div>
-                      <div className="text-xl font-extrabold text-brand-700 mt-0.5">
+                      <div className="text-xl font-extrabold text-brand-700 dark:text-indigo-300 mt-0.5 tabular-nums">
                         {scanResult.product.soldDays6m}
                       </div>
-                      <div className="text-[11px] text-slate-400">days w/ sales</div>
+                      <div className="text-[11px] text-slate-400 dark:text-slate-500">days w/ sales</div>
                     </div>
 
-                    <div className="rounded-xl bg-slate-50 border border-slate-200 p-3 text-center">
-                      <div className="text-[11px] font-semibold uppercase text-slate-500">
+                    <div className="bp-tile p-3 text-center">
+                      <div className="text-[11px] font-semibold uppercase text-slate-500 dark:text-slate-400">
                         eScore / Velocity
                       </div>
-                      <div className="text-xl font-extrabold text-slate-900 mt-0.5">
+                      <div className="text-xl font-extrabold text-slate-900 dark:text-slate-100 mt-0.5 tabular-nums">
                         {scanResult.product.eScore}/100
                       </div>
-                      <div className="text-[11px] text-slate-400">
+                      <div className="text-[11px] text-slate-400 dark:text-slate-500">
                         Amz OOS {scanResult.product.amazonOosPct90d}%
                       </div>
                     </div>
 
-                    <div className="rounded-xl bg-emerald-50 border border-emerald-200 p-3 text-center">
-                      <div className="text-[11px] font-semibold uppercase text-emerald-700">
+                    <div className="rounded-xl bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/30 p-3 text-center">
+                      <div className="text-[11px] font-semibold uppercase text-emerald-700 dark:text-emerald-300">
                         Profit ({channel})
                       </div>
                       <div
-                        className={`text-xl font-extrabold mt-0.5 ${
+                        className={`text-xl font-extrabold mt-0.5 tabular-nums ${
                           scanResult.evaluation.fees.netProfitCents >= 0
-                            ? 'text-emerald-700'
-                            : 'text-rose-600'
+                            ? 'text-emerald-700 dark:text-emerald-300'
+                            : 'text-rose-600 dark:text-rose-400'
                         }`}
                       >
                         {fmtMoney(scanResult.evaluation.fees.netProfitCents)}
                       </div>
-                      <div className="text-[11px] text-emerald-700">
+                      <div className="text-[11px] text-emerald-700 dark:text-emerald-400 tabular-nums">
                         at {fmtMoney(scanResult.evaluation.recommendedListPriceCents)}
                       </div>
                     </div>
@@ -440,35 +440,35 @@ export const ScoutPage: React.FC<ScoutPageProps> = ({
                   {offerGrid && (
                     <div className="space-y-2">
                       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center">
-                        <div className="rounded-xl border border-slate-200 p-2.5 min-w-0">
-                          <div className="text-xs font-bold text-slate-600">
+                        <div className="rounded-xl border border-slate-200 dark:border-[#2A3044] dark:bg-[#11141D] p-2.5 min-w-0">
+                          <div className="text-xs font-bold text-slate-600 dark:text-slate-400">
                             MU ({offerGrid.mu.count})
                           </div>
-                          <div className="text-sm sm:text-base font-bold text-slate-900 mt-1 tabular-nums">
+                          <div className="text-sm sm:text-base font-bold text-slate-900 dark:text-slate-100 mt-1 tabular-nums">
                             {fmtMoney(offerGrid.mu.lowest)}
                           </div>
                         </div>
-                        <div className="rounded-xl border-2 border-emerald-500 bg-emerald-50/70 p-2.5 min-w-0">
-                          <div className="text-xs font-bold text-emerald-800">
+                        <div className="rounded-xl border-2 border-emerald-500 bg-emerald-50/70 dark:bg-emerald-500/15 p-2.5 min-w-0">
+                          <div className="text-xs font-bold text-emerald-800 dark:text-emerald-300">
                             FU ({offerGrid.fu.count})
                           </div>
-                          <div className="text-sm sm:text-base font-extrabold text-emerald-700 mt-1 tabular-nums">
+                          <div className="text-sm sm:text-base font-extrabold text-emerald-700 dark:text-emerald-300 mt-1 tabular-nums">
                             {fmtMoney(offerGrid.fu.lowest)}
                           </div>
                         </div>
-                        <div className="rounded-xl border border-slate-200 p-2.5 min-w-0">
-                          <div className="text-xs font-bold text-slate-600">
+                        <div className="rounded-xl border border-slate-200 dark:border-[#2A3044] dark:bg-[#11141D] p-2.5 min-w-0">
+                          <div className="text-xs font-bold text-slate-600 dark:text-slate-400">
                             FN ({offerGrid.fn.count})
                           </div>
-                          <div className="text-sm sm:text-base font-bold text-slate-900 mt-1 tabular-nums">
+                          <div className="text-sm sm:text-base font-bold text-slate-900 dark:text-slate-100 mt-1 tabular-nums">
                             {fmtMoney(offerGrid.fn.lowest)}
                           </div>
                         </div>
-                        <div className="rounded-xl border border-slate-200 p-2.5 min-w-0">
-                          <div className="text-xs font-bold text-slate-600">
+                        <div className="rounded-xl border border-slate-200 dark:border-[#2A3044] dark:bg-[#11141D] p-2.5 min-w-0">
+                          <div className="text-xs font-bold text-slate-600 dark:text-slate-400">
                             MN ({offerGrid.mn.count})
                           </div>
-                          <div className="text-sm sm:text-base font-bold text-slate-900 mt-1 tabular-nums">
+                          <div className="text-sm sm:text-base font-bold text-slate-900 dark:text-slate-100 mt-1 tabular-nums">
                             {fmtMoney(offerGrid.mn.lowest)}
                           </div>
                         </div>
@@ -476,25 +476,25 @@ export const ScoutPage: React.FC<ScoutPageProps> = ({
 
                       {/* Bottom Buy Box + Amazon Summary Row */}
                       <div className="grid grid-cols-3 gap-2 text-center">
-                        <div className="rounded-xl bg-slate-100 p-2.5">
-                          <div className="text-[11px] font-semibold text-slate-500">
+                        <div className="rounded-xl bg-slate-100 dark:bg-[#1C202E] p-2.5">
+                          <div className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
                             6m Avg Used BB
                           </div>
-                          <div className="text-sm font-bold text-slate-900">
+                          <div className="text-sm font-bold text-slate-900 dark:text-slate-100 tabular-nums">
                             {fmtMoney(scanResult.product.avgBuyBoxUsed6mCents)}
                           </div>
                         </div>
-                        <div className="rounded-xl bg-slate-100 p-2.5">
-                          <div className="text-[11px] font-semibold text-slate-500">
+                        <div className="rounded-xl bg-slate-100 dark:bg-[#1C202E] p-2.5">
+                          <div className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
                             6m Avg New BB
                           </div>
-                          <div className="text-sm font-bold text-slate-900">
+                          <div className="text-sm font-bold text-slate-900 dark:text-slate-100 tabular-nums">
                             {fmtMoney(scanResult.product.avgBuyBoxNew6mCents)}
                           </div>
                         </div>
-                        <div className="rounded-xl bg-amber-100 border border-amber-200 p-2.5">
-                          <div className="text-[11px] font-semibold text-amber-800">Amazon</div>
-                          <div className="text-sm font-bold text-amber-900">
+                        <div className="rounded-xl bg-amber-100 dark:bg-amber-500/15 border border-amber-200 dark:border-amber-500/30 p-2.5">
+                          <div className="text-[11px] font-semibold text-amber-800 dark:text-amber-300">Amazon</div>
+                          <div className="text-sm font-bold text-amber-900 dark:text-amber-200 tabular-nums">
                             {scanResult.product.series[scanResult.product.series.length - 1]
                               ?.amazonCents
                               ? fmtMoney(
@@ -511,14 +511,14 @@ export const ScoutPage: React.FC<ScoutPageProps> = ({
                   {/* Restricted Warning Banner */}
                   {(scanResult.product.restrictions.newRestricted ||
                     scanResult.product.restrictions.usedRestricted) && (
-                    <div className="rounded-xl bg-rose-50 border border-rose-200 p-3.5 flex flex-wrap items-center justify-between gap-3">
+                    <div className="rounded-xl bg-rose-50 dark:bg-rose-500/15 border border-rose-200 dark:border-rose-500/30 p-3.5 flex flex-wrap items-center justify-between gap-3">
                       <div className="flex items-start gap-2.5">
-                        <AlertOctagon className="h-5 w-5 text-rose-600 shrink-0 mt-0.5" />
+                        <AlertOctagon className="h-5 w-5 text-rose-600 dark:text-rose-400 shrink-0 mt-0.5" />
                         <div>
-                          <div className="text-xs font-bold uppercase text-rose-800">
+                          <div className="text-xs font-bold uppercase text-rose-800 dark:text-rose-300">
                             RESTRICTED ITEM
                           </div>
-                          <div className="text-xs text-rose-700 mt-0.5">
+                          <div className="text-xs text-rose-700 dark:text-rose-200 mt-0.5">
                             New:{' '}
                             <strong>
                               {scanResult.product.restrictions.newRestricted ? 'Restricted' : 'Open'}
@@ -547,20 +547,20 @@ export const ScoutPage: React.FC<ScoutPageProps> = ({
                   {/* Active Inventory & Previous Orders Integration */}
                   {(scanResult.activeMatchingSkus.length > 0 ||
                     scanResult.previousOrders.length > 0) && (
-                    <div className="rounded-xl bg-indigo-50/70 border border-indigo-200 p-3.5 space-y-1.5 text-xs">
-                      <div className="font-bold text-indigo-900 flex items-center gap-1.5">
-                        <ShieldCheck className="h-4 w-4 text-indigo-600" />
+                    <div className="rounded-xl bg-indigo-50/70 dark:bg-indigo-500/10 border border-indigo-200 dark:border-indigo-500/25 p-3.5 space-y-1.5 text-xs">
+                      <div className="font-bold text-indigo-900 dark:text-indigo-200 flex items-center gap-1.5">
+                        <ShieldCheck className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
                         Seller Central Sync: Active Stock &amp; Past Orders
                       </div>
                       {scanResult.activeMatchingSkus.map((sku) => (
-                        <div key={sku.sku} className="text-indigo-800">
+                        <div key={sku.sku} className="text-indigo-800 dark:text-indigo-300">
                           In Stock SKU <span className="font-mono font-semibold">{sku.sku}</span>:{' '}
                           {sku.qtyAvailable} avail / {sku.qtyInbound} inbound · Priced{' '}
                           <strong>{fmtMoney(sku.currentPriceCents)}</strong> (Age {sku.ageDays}d)
                         </div>
                       ))}
                       {scanResult.previousOrders.map((ord) => (
-                        <div key={ord.id} className="text-emerald-800 font-medium">
+                        <div key={ord.id} className="text-emerald-800 dark:text-emerald-300 font-medium">
                           Sold Recently ({fmtShortDate(ord.soldAt)}): {ord.channel} at{' '}
                           {fmtMoney(ord.soldPriceCents)} (+{fmtMoney(ord.netProfitCents)} profit)
                         </div>
@@ -569,8 +569,8 @@ export const ScoutPage: React.FC<ScoutPageProps> = ({
                   )}
 
                   {/* Reasons & Action Buttons */}
-                  <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-100">
-                    <div className="text-xs text-slate-600 space-y-0.5">
+                  <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-100 dark:border-[#232838]">
+                    <div className="text-xs text-slate-600 dark:text-slate-400 space-y-0.5">
                       {scanResult.evaluation.reasons.map((r, i) => (
                         <div key={i}>• {r}</div>
                       ))}
@@ -579,15 +579,15 @@ export const ScoutPage: React.FC<ScoutPageProps> = ({
                     <div className="flex flex-wrap gap-2">
                       <button
                         onClick={() => setShowMoreInfo((s) => !s)}
-                        className="px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                        className="px-3 py-2 rounded-xl bp-btn-ghost text-xs font-semibold"
                       >
                         {showMoreInfo ? 'Hide Offers' : 'More Info'}
                       </button>
                       <button
                         onClick={() => onOpenInKeepa(scanResult.product.asin)}
-                        className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                        className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bp-btn-ghost text-xs font-semibold"
                       >
-                        <TrendingUp className="h-3.5 w-3.5 text-brand-600" />
+                        <TrendingUp className="h-3.5 w-3.5 text-brand-600 dark:text-indigo-400" />
                         Keepa Chart
                       </button>
                       <button
@@ -598,7 +598,7 @@ export const ScoutPage: React.FC<ScoutPageProps> = ({
                             scanResult.evaluation.fees.buyCostCents
                           )
                         }
-                        className="px-4 py-2 rounded-xl bg-brand-600 text-white text-xs font-semibold hover:bg-brand-700"
+                        className="px-4 py-2 rounded-xl bg-brand-600 dark:bg-indigo-500 text-white text-xs font-semibold hover:bg-brand-700 dark:hover:bg-indigo-400"
                       >
                         Send to Rapid Lister →
                       </button>
@@ -606,10 +606,10 @@ export const ScoutPage: React.FC<ScoutPageProps> = ({
                   </div>
 
                   {showMoreInfo && (
-                    <div className="pt-3 border-t border-slate-100 overflow-x-auto">
+                    <div className="pt-3 border-t border-slate-100 dark:border-[#232838] overflow-x-auto">
                       <table className="w-full text-left text-xs">
                         <thead>
-                          <tr className="text-slate-400 uppercase border-b border-slate-100">
+                          <tr className="text-slate-400 dark:text-slate-500 uppercase border-b border-slate-100 dark:border-[#232838]">
                             <th className="py-1.5">Seller</th>
                             <th className="py-1.5">Ch</th>
                             <th className="py-1.5">Condition</th>
@@ -617,18 +617,18 @@ export const ScoutPage: React.FC<ScoutPageProps> = ({
                             <th className="py-1.5 text-right">Stock</th>
                           </tr>
                         </thead>
-                        <tbody className="divide-y divide-slate-100">
+                        <tbody className="divide-y divide-slate-100 dark:divide-[#202536]">
                           {scanResult.product.offers.map((o) => (
                             <tr key={o.id}>
-                              <td className="py-1.5 font-medium text-slate-800">
+                              <td className="py-1.5 font-medium text-slate-800 dark:text-slate-200">
                                 {o.sellerName} {o.isBuyBoxWinner && '🏆'}
                               </td>
-                              <td className="py-1.5">{o.channel}</td>
-                              <td className="py-1.5">{o.condition.replace(/_/g, ' ')}</td>
-                              <td className="py-1.5 text-right font-semibold">
+                              <td className="py-1.5 text-slate-600 dark:text-slate-300">{o.channel}</td>
+                              <td className="py-1.5 text-slate-600 dark:text-slate-300">{o.condition.replace(/_/g, ' ')}</td>
+                              <td className="py-1.5 text-right font-semibold text-slate-900 dark:text-slate-100 tabular-nums">
                                 {fmtMoney(o.priceCents + o.shippingCents)}
                               </td>
-                              <td className="py-1.5 text-right">{o.stockQty}</td>
+                              <td className="py-1.5 text-right text-slate-600 dark:text-slate-300">{o.stockQty}</td>
                             </tr>
                           ))}
                         </tbody>
@@ -642,15 +642,15 @@ export const ScoutPage: React.FC<ScoutPageProps> = ({
 
           {/* Right Panel: On-The-Fly Fee Calculator & Recent Scans */}
           <div className="lg:col-span-4 space-y-4">
-            <div className="bg-white rounded-2xl border border-slate-200 p-4 space-y-3">
-              <div className="flex items-center gap-2 font-bold text-sm text-slate-900">
-                <SlidersHorizontal className="h-4 w-4 text-brand-600" />
+            <div className="bp-card p-4 space-y-3">
+              <div className="flex items-center gap-2 font-bold text-sm text-slate-900 dark:text-slate-100">
+                <SlidersHorizontal className="h-4 w-4 text-brand-600 dark:text-indigo-400" />
                 Live Profit &amp; Fee Simulator
               </div>
 
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <label className="block text-[11px] font-semibold text-slate-500 mb-1">
+                  <label className="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">
                     Buy Cost ($)
                   </label>
                   <input
@@ -659,11 +659,11 @@ export const ScoutPage: React.FC<ScoutPageProps> = ({
                     min="0"
                     value={buyCostDollars}
                     onChange={(e) => setBuyCostDollars(e.target.value)}
-                    className="w-full rounded-lg border border-slate-200 px-2.5 py-1.5 text-sm font-semibold"
+                    className="w-full bp-input px-2.5 py-1.5 text-sm font-semibold"
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-semibold text-slate-500 mb-1">
+                  <label className="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">
                     Custom Price ($)
                   </label>
                   <input
@@ -673,32 +673,36 @@ export const ScoutPage: React.FC<ScoutPageProps> = ({
                     placeholder="Auto"
                     value={customPriceDollars}
                     onChange={(e) => setCustomPriceDollars(e.target.value)}
-                    className="w-full rounded-lg border border-slate-200 px-2.5 py-1.5 text-sm"
+                    className="w-full bp-input px-2.5 py-1.5 text-sm"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-2 gap-2 text-xs">
-                <div className="flex rounded-lg border border-slate-200 p-0.5">
+                <div className="flex rounded-lg border border-slate-200 dark:border-[#2A3044] dark:bg-[#11141D] p-0.5">
                   {(['FBA', 'FBM'] as const).map((ch) => (
                     <button
                       key={ch}
                       onClick={() => setChannel(ch)}
                       className={`flex-1 py-1.5 rounded-md font-semibold ${
-                        channel === ch ? 'bg-brand-600 text-white' : 'text-slate-600'
+                        channel === ch
+                          ? 'bg-brand-600 dark:bg-indigo-500 text-white'
+                          : 'text-slate-600 dark:text-slate-400'
                       }`}
                     >
                       {ch}
                     </button>
                   ))}
                 </div>
-                <div className="flex rounded-lg border border-slate-200 p-0.5">
+                <div className="flex rounded-lg border border-slate-200 dark:border-[#2A3044] dark:bg-[#11141D] p-0.5">
                   {(['USED', 'NEW'] as const).map((cd) => (
                     <button
                       key={cd}
                       onClick={() => setCondition(cd)}
                       className={`flex-1 py-1.5 rounded-md font-semibold ${
-                        condition === cd ? 'bg-slate-900 text-white' : 'text-slate-600'
+                        condition === cd
+                          ? 'bg-slate-900 dark:bg-slate-700 text-white'
+                          : 'text-slate-600 dark:text-slate-400'
                       }`}
                     >
                       {cd}
@@ -708,36 +712,36 @@ export const ScoutPage: React.FC<ScoutPageProps> = ({
               </div>
 
               {scanResult && (
-                <div className="pt-2 border-t border-slate-100 space-y-1.5 text-xs">
+                <div className="pt-2 border-t border-slate-100 dark:border-[#232838] space-y-1.5 text-xs">
                   <div className="flex justify-between">
-                    <span className="text-slate-500">Target List Price</span>
-                    <span className="font-semibold">
+                    <span className="text-slate-500 dark:text-slate-400">Target List Price</span>
+                    <span className="font-semibold text-slate-900 dark:text-slate-100 tabular-nums">
                       {fmtMoney(scanResult.evaluation.fees.salePriceCents)}
                     </span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-slate-500">15% Referral Fee</span>
-                    <span className="text-rose-600">
+                    <span className="text-slate-500 dark:text-slate-400">15% Referral Fee</span>
+                    <span className="text-rose-600 dark:text-rose-400 tabular-nums">
                       -{fmtMoney(scanResult.evaluation.fees.referralFeeCents)}
                     </span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-slate-500">BMVD Media Closing Fee</span>
-                    <span className="text-rose-600">
+                    <span className="text-slate-500 dark:text-slate-400">BMVD Media Closing Fee</span>
+                    <span className="text-rose-600 dark:text-rose-400 tabular-nums">
                       -{fmtMoney(scanResult.evaluation.fees.closingFeeCents)}
                     </span>
                   </div>
                   {channel === 'FBA' ? (
                     <>
                       <div className="flex justify-between">
-                        <span className="text-slate-500">FBA Weight Fulfillment</span>
-                        <span className="text-rose-600">
+                        <span className="text-slate-500 dark:text-slate-400">FBA Weight Fulfillment</span>
+                        <span className="text-rose-600 dark:text-rose-400 tabular-nums">
                           -{fmtMoney(scanResult.evaluation.fees.fulfillmentFeeCents)}
                         </span>
                       </div>
                       <div className="flex justify-between">
-                        <span className="text-slate-500">Inbound + Prep + Storage</span>
-                        <span className="text-rose-600">
+                        <span className="text-slate-500 dark:text-slate-400">Inbound + Prep + Storage</span>
+                        <span className="text-rose-600 dark:text-rose-400 tabular-nums">
                           -
                           {fmtMoney(
                             scanResult.evaluation.fees.inboundCostCents +
@@ -750,36 +754,36 @@ export const ScoutPage: React.FC<ScoutPageProps> = ({
                   ) : (
                     <>
                       <div className="flex justify-between">
-                        <span className="text-slate-500">Shipping Credit</span>
-                        <span className="text-emerald-700">
+                        <span className="text-slate-500 dark:text-slate-400">Shipping Credit</span>
+                        <span className="text-emerald-700 dark:text-emerald-400 tabular-nums">
                           +{fmtMoney(scanResult.evaluation.fees.shippingCreditCents)}
                         </span>
                       </div>
                       <div className="flex justify-between">
-                        <span className="text-slate-500">Est. Postage Cost</span>
-                        <span className="text-rose-600">
+                        <span className="text-slate-500 dark:text-slate-400">Est. Postage Cost</span>
+                        <span className="text-rose-600 dark:text-rose-400 tabular-nums">
                           -{fmtMoney(scanResult.evaluation.fees.fbmShippingCostCents)}
                         </span>
                       </div>
                     </>
                   )}
-                  <div className="flex justify-between pt-2 border-t border-slate-100 font-bold text-slate-900">
+                  <div className="flex justify-between pt-2 border-t border-slate-100 dark:border-[#232838] font-bold text-slate-900 dark:text-slate-100 tabular-nums">
                     <span>Amazon Net Payout</span>
                     <span>{fmtMoney(scanResult.evaluation.fees.netPayoutCents)}</span>
                   </div>
-                  <div className="flex justify-between text-sm font-extrabold">
-                    <span>Net Profit</span>
+                  <div className="flex justify-between text-sm font-extrabold tabular-nums">
+                    <span className="text-slate-900 dark:text-slate-100">Net Profit</span>
                     <span
                       className={
                         scanResult.evaluation.fees.netProfitCents >= 0
-                          ? 'text-emerald-700'
-                          : 'text-rose-600'
+                          ? 'text-emerald-700 dark:text-emerald-400'
+                          : 'text-rose-600 dark:text-rose-400'
                       }
                     >
                       {fmtMoney(scanResult.evaluation.fees.netProfitCents)}
                     </span>
                   </div>
-                  <div className="text-[11px] text-slate-400">
+                  <div className="text-[11px] text-slate-400 dark:text-slate-500">
                     Breakeven sell price: {fmtMoney(scanResult.evaluation.fees.breakevenPriceCents)}
                   </div>
                 </div>
@@ -787,8 +791,8 @@ export const ScoutPage: React.FC<ScoutPageProps> = ({
             </div>
 
             {/* Recent Scan History */}
-            <div className="bg-white rounded-2xl border border-slate-200 p-4">
-              <div className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2.5">
+            <div className="bp-card p-4">
+              <div className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2.5">
                 Recent Scans
               </div>
               <div className="space-y-2 max-h-64 overflow-y-auto">
@@ -799,23 +803,23 @@ export const ScoutPage: React.FC<ScoutPageProps> = ({
                       setQuery(item.isbn13);
                       void runLookup(item.isbn13, { record: false });
                     }}
-                    className="w-full text-left rounded-xl border border-slate-100 p-2.5 hover:bg-slate-50 flex items-center justify-between gap-2"
+                    className="w-full text-left rounded-xl border border-slate-100 dark:border-[#232838] p-2.5 hover:bg-slate-50 dark:hover:bg-[#1C202E] flex items-center justify-between gap-2"
                   >
                     <div className="min-w-0">
-                      <div className="text-xs font-semibold text-slate-800 truncate">
+                      <div className="text-xs font-semibold text-slate-800 dark:text-slate-200 truncate">
                         {item.title}
                       </div>
-                      <div className="text-[10px] font-mono text-slate-400">
+                      <div className="text-[10px] font-mono text-slate-400 dark:text-slate-500">
                         {item.isbn13} · {item.mode}
                       </div>
                     </div>
                     <span
-                      className={`px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${
+                      className={`px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 tabular-nums ${
                         item.verdict === 'STRONG_BUY' || item.verdict === 'BUY'
-                          ? 'bg-emerald-100 text-emerald-700'
+                          ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300'
                           : item.verdict === 'HOLD'
-                            ? 'bg-amber-100 text-amber-800'
-                            : 'bg-rose-100 text-rose-700'
+                            ? 'bg-amber-100 text-amber-800 dark:bg-amber-500/15 dark:text-amber-300'
+                            : 'bg-rose-100 text-rose-700 dark:bg-rose-500/15 dark:text-rose-300'
                       }`}
                     >
                       {fmtMoney(item.netProfitCents)}
@@ -832,7 +836,7 @@ export const ScoutPage: React.FC<ScoutPageProps> = ({
       {subTab === 'triggers' && (
         <div className="space-y-4">
           <div className="flex items-center justify-between">
-            <h2 className="text-base font-bold text-slate-900">
+            <h2 className="text-base font-bold text-slate-900 dark:text-slate-100">
               Top-Tier Triggers ({snapshot.triggers.length})
             </h2>
             <button
@@ -853,7 +857,7 @@ export const ScoutPage: React.FC<ScoutPageProps> = ({
                   verdictOnMatch: 'BUY',
                 })
               }
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-brand-600 text-white text-xs font-semibold hover:bg-brand-700"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-brand-600 dark:bg-indigo-500 text-white text-xs font-semibold hover:bg-brand-700 dark:hover:bg-indigo-400"
             >
               <Plus className="h-4 w-4" /> New Trigger
             </button>
@@ -870,7 +874,7 @@ export const ScoutPage: React.FC<ScoutPageProps> = ({
               return (
                 <div
                   key={trg.id}
-                  className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-2xs"
+                  className="bp-card overflow-hidden"
                 >
                   <div className={`${headerColor} text-white px-4 py-2.5 flex items-center justify-between`}>
                     <span className="font-bold text-sm">
@@ -888,38 +892,38 @@ export const ScoutPage: React.FC<ScoutPageProps> = ({
                   </div>
                   <div className="p-4 grid grid-cols-2 gap-3 text-xs">
                     <div>
-                      <div className="text-slate-400">Channel &amp; Condition</div>
-                      <div className="font-semibold text-slate-800">
+                      <div className="text-slate-400 dark:text-slate-500">Channel &amp; Condition</div>
+                      <div className="font-semibold text-slate-800 dark:text-slate-200">
                         {trg.targetChannel} · {trg.targetCondition} ({trg.verdictOnMatch})
                       </div>
                     </div>
                     <div>
-                      <div className="text-slate-400">Target Profit / ROI</div>
-                      <div className="font-semibold text-emerald-700">
+                      <div className="text-slate-400 dark:text-slate-500">Target Profit / ROI</div>
+                      <div className="font-semibold text-emerald-700 dark:text-emerald-400">
                         {fmtMoney(trg.minProfitCents)} · {trg.minRoiPct}%+
                       </div>
                     </div>
                     <div>
-                      <div className="text-slate-400">6mo ASR Limits</div>
-                      <div className="font-semibold text-slate-800">
+                      <div className="text-slate-400 dark:text-slate-500">6mo ASR Limits</div>
+                      <div className="font-semibold text-slate-800 dark:text-slate-200">
                         {fmtCompactRank(trg.minRank)} – {fmtCompactRank(trg.maxRank)}
                       </div>
                     </div>
                     <div>
-                      <div className="text-slate-400">Min Sold Days</div>
-                      <div className="font-semibold text-slate-800">{trg.minSoldDays6m} days</div>
+                      <div className="text-slate-400 dark:text-slate-500">Min Sold Days</div>
+                      <div className="font-semibold text-slate-800 dark:text-slate-200">{trg.minSoldDays6m} days</div>
                     </div>
                   </div>
-                  <div className="px-4 py-2.5 bg-slate-50 border-t border-slate-100 flex justify-end gap-2">
+                  <div className="px-4 py-2.5 bg-slate-50 dark:bg-[#11141D] border-t border-slate-100 dark:border-[#232838] flex justify-end gap-2">
                     <button
                       onClick={() => setEditingTrigger(trg)}
-                      className="px-3 py-1 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-100"
+                      className="px-3 py-1 rounded-lg bp-btn-ghost text-xs font-semibold"
                     >
                       Edit Rule
                     </button>
                     <button
                       onClick={() => onDeleteTrigger(trg.id)}
-                      className="p-1.5 rounded-lg text-rose-600 hover:bg-rose-50"
+                      className="p-1.5 rounded-lg text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/15"
                       aria-label="Delete trigger"
                     >
                       <Trash2 className="h-4 w-4" />
@@ -931,22 +935,22 @@ export const ScoutPage: React.FC<ScoutPageProps> = ({
           </div>
 
           {editingTrigger && (
-            <div className="bg-white rounded-2xl border-2 border-brand-500 p-5 space-y-4">
-              <div className="font-bold text-slate-900">Edit Trigger: {editingTrigger.name}</div>
+            <div className="bp-card border-2 border-brand-500 dark:border-indigo-400 p-5 space-y-4">
+              <div className="font-bold text-slate-900 dark:text-slate-100">Edit Trigger: {editingTrigger.name}</div>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
                 <div>
-                  <label className="block font-semibold text-slate-600 mb-1">Trigger Name</label>
+                  <label className="block font-semibold text-slate-600 dark:text-slate-400 mb-1">Trigger Name</label>
                   <input
                     type="text"
                     value={editingTrigger.name}
                     onChange={(e) =>
                       setEditingTrigger({ ...editingTrigger, name: e.target.value })
                     }
-                    className="w-full rounded-lg border border-slate-300 px-3 py-2"
+                    className="w-full bp-input px-3 py-2"
                   />
                 </div>
                 <div>
-                  <label className="block font-semibold text-slate-600 mb-1">Target Channel</label>
+                  <label className="block font-semibold text-slate-600 dark:text-slate-400 mb-1">Target Channel</label>
                   <select
                     value={editingTrigger.targetChannel}
                     onChange={(e) =>
@@ -955,14 +959,14 @@ export const ScoutPage: React.FC<ScoutPageProps> = ({
                         targetChannel: e.target.value as FulfillmentChannel,
                       })
                     }
-                    className="w-full rounded-lg border border-slate-300 px-3 py-2 bg-white"
+                    className="w-full bp-select px-3 py-2"
                   >
                     <option value="FBA">FBA</option>
                     <option value="FBM">FBM</option>
                   </select>
                 </div>
                 <div>
-                  <label className="block font-semibold text-slate-600 mb-1">Min Profit ($)</label>
+                  <label className="block font-semibold text-slate-600 dark:text-slate-400 mb-1">Min Profit ($)</label>
                   <input
                     type="number"
                     step="0.50"
@@ -973,11 +977,11 @@ export const ScoutPage: React.FC<ScoutPageProps> = ({
                         minProfitCents: Math.round((parseFloat(e.target.value) || 0) * 100),
                       })
                     }
-                    className="w-full rounded-lg border border-slate-300 px-3 py-2"
+                    className="w-full bp-input px-3 py-2"
                   />
                 </div>
                 <div>
-                  <label className="block font-semibold text-slate-600 mb-1">
+                  <label className="block font-semibold text-slate-600 dark:text-slate-400 mb-1">
                     Min ASR ({minAsrUnit})
                   </label>
                   <div className="flex gap-1">
@@ -995,7 +999,7 @@ export const ScoutPage: React.FC<ScoutPageProps> = ({
                           minRank: Math.max(1, Math.round(v * (minAsrUnit === 'M' ? 1_000_000 : 1_000))),
                         });
                       }}
-                      className="flex-1 rounded-lg border border-slate-300 px-3 py-2"
+                      className="flex-1 bp-input px-3 py-2"
                     />
                     {(['K', 'M'] as const).map((u) => (
                       <button
@@ -1003,7 +1007,9 @@ export const ScoutPage: React.FC<ScoutPageProps> = ({
                         type="button"
                         onClick={() => setMinAsrUnit(u)}
                         className={`px-2.5 rounded-lg border font-bold ${
-                          minAsrUnit === u ? 'bg-brand-600 text-white border-brand-600' : 'border-slate-300'
+                          minAsrUnit === u
+                            ? 'bg-brand-600 dark:bg-indigo-500 text-white border-brand-600 dark:border-indigo-500'
+                            : 'bp-btn-ghost'
                         }`}
                       >
                         {u}
@@ -1012,7 +1018,7 @@ export const ScoutPage: React.FC<ScoutPageProps> = ({
                   </div>
                 </div>
                 <div>
-                  <label className="block font-semibold text-slate-600 mb-1">
+                  <label className="block font-semibold text-slate-600 dark:text-slate-400 mb-1">
                     Max ASR ({maxAsrUnit})
                   </label>
                   <div className="flex gap-1">
@@ -1030,7 +1036,7 @@ export const ScoutPage: React.FC<ScoutPageProps> = ({
                           maxRank: Math.max(1, Math.round(v * (maxAsrUnit === 'M' ? 1_000_000 : 1_000))),
                         });
                       }}
-                      className="flex-1 rounded-lg border border-slate-300 px-3 py-2"
+                      className="flex-1 bp-input px-3 py-2"
                     />
                     {(['K', 'M'] as const).map((u) => (
                       <button
@@ -1038,7 +1044,9 @@ export const ScoutPage: React.FC<ScoutPageProps> = ({
                         type="button"
                         onClick={() => setMaxAsrUnit(u)}
                         className={`px-2.5 rounded-lg border font-bold ${
-                          maxAsrUnit === u ? 'bg-brand-600 text-white border-brand-600' : 'border-slate-300'
+                          maxAsrUnit === u
+                            ? 'bg-brand-600 dark:bg-indigo-500 text-white border-brand-600 dark:border-indigo-500'
+                            : 'bp-btn-ghost'
                         }`}
                       >
                         {u}
@@ -1047,7 +1055,7 @@ export const ScoutPage: React.FC<ScoutPageProps> = ({
                   </div>
                 </div>
                 <div>
-                  <label className="block font-semibold text-slate-600 mb-1">
+                  <label className="block font-semibold text-slate-600 dark:text-slate-400 mb-1">
                     Min Sold Days (6m)
                   </label>
                   <input
@@ -1059,14 +1067,14 @@ export const ScoutPage: React.FC<ScoutPageProps> = ({
                         minSoldDays6m: Math.max(0, parseInt(e.target.value, 10) || 0),
                       })
                     }
-                    className="w-full rounded-lg border border-slate-300 px-3 py-2"
+                    className="w-full bp-input px-3 py-2"
                   />
                 </div>
               </div>
               <div className="flex justify-end gap-2">
                 <button
                   onClick={() => setEditingTrigger(null)}
-                  className="px-4 py-2 rounded-xl border border-slate-200 text-xs font-semibold"
+                  className="px-4 py-2 rounded-xl bp-btn-ghost text-xs font-semibold"
                 >
                   Cancel
                 </button>
@@ -1075,7 +1083,7 @@ export const ScoutPage: React.FC<ScoutPageProps> = ({
                     await onSaveTrigger(editingTrigger);
                     setEditingTrigger(null);
                   }}
-                  className="px-4 py-2 rounded-xl bg-brand-600 text-white text-xs font-semibold hover:bg-brand-700"
+                  className="px-4 py-2 rounded-xl bg-brand-600 dark:bg-indigo-500 text-white text-xs font-semibold hover:bg-brand-700 dark:hover:bg-indigo-400"
                 >
                   Save Trigger
                 </button>
@@ -1087,38 +1095,38 @@ export const ScoutPage: React.FC<ScoutPageProps> = ({
 
       {/* TAB 3: DATABASE MODE (Bookzy Offline Database) */}
       {subTab === 'database' && (
-        <div className="bg-white rounded-2xl border border-slate-200 p-6 max-w-xl mx-auto text-center space-y-5">
-          <div className="mx-auto h-16 w-16 rounded-2xl bg-brand-50 flex items-center justify-center">
-            <Database className="h-8 w-8 text-brand-600" />
+        <div className="bp-card p-6 max-w-xl mx-auto text-center space-y-5">
+          <div className="mx-auto h-16 w-16 rounded-2xl bg-brand-50 dark:bg-indigo-500/15 flex items-center justify-center">
+            <Database className="h-8 w-8 text-brand-600 dark:text-indigo-400" />
           </div>
           <div>
-            <h2 className="text-lg font-bold text-slate-900">Offline Scouting Database Mode</h2>
-            <p className="text-sm text-slate-500 mt-1">
+            <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100">Offline Scouting Database Mode</h2>
+            <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
               Cache full ISBN/ASIN pricing, 6-month ASR, and Sold Days locally for ultra-fast
               sub-10ms scanning in basements, book sales, and dead zones without internet.
             </p>
           </div>
-          <div className="rounded-xl bg-slate-50 border border-slate-200 p-4 text-xs space-y-2 text-left">
+          <div className="bp-tile p-4 text-xs space-y-2 text-left">
             <div className="flex justify-between">
-              <span className="text-slate-500">Last Download</span>
-              <span className="font-semibold text-slate-900">
+              <span className="text-slate-500 dark:text-slate-400">Last Download</span>
+              <span className="font-semibold text-slate-900 dark:text-slate-100">
                 {new Date(snapshot.settings.offlineDbSyncedAt).toLocaleString()}
               </span>
             </div>
             <div className="flex justify-between">
-              <span className="text-slate-500">Cached Titles</span>
-              <span className="font-semibold text-slate-900">
+              <span className="text-slate-500 dark:text-slate-400">Cached Titles</span>
+              <span className="font-semibold text-slate-900 dark:text-slate-100">
                 {snapshot.catalog.length} catalog records + 365d series
               </span>
             </div>
             <div className="flex justify-between items-center pt-1">
-              <span className="text-slate-500">Active Search Mode</span>
+              <span className="text-slate-500 dark:text-slate-400">Active Search Mode</span>
               <button
                 onClick={() => onToggleOfflineDb(!snapshot.settings.offlineDbMode)}
                 className={`px-3 py-1 rounded-full font-bold ${
                   snapshot.settings.offlineDbMode
-                    ? 'bg-amber-100 text-amber-800'
-                    : 'bg-emerald-100 text-emerald-700'
+                    ? 'bg-amber-100 text-amber-800 dark:bg-amber-500/15 dark:text-amber-300'
+                    : 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300'
                 }`}
               >
                 {snapshot.settings.offlineDbMode ? 'OFFLINE DATABASE ACTIVE' : 'LIVE CLOUD ACTIVE'}
@@ -1127,7 +1135,7 @@ export const ScoutPage: React.FC<ScoutPageProps> = ({
           </div>
           <button
             onClick={onSyncOfflineDb}
-            className="w-full py-2.5 rounded-xl bg-brand-600 text-white text-sm font-semibold hover:bg-brand-700"
+            className="w-full py-2.5 rounded-xl bg-brand-600 dark:bg-indigo-500 text-white text-sm font-semibold hover:bg-brand-700 dark:hover:bg-indigo-400"
           >
             Download / Sync Database Snapshot
           </button>
@@ -1138,25 +1146,25 @@ export const ScoutPage: React.FC<ScoutPageProps> = ({
       {subTab === 'sold' && (
         <div className="space-y-4">
           <div className="grid grid-cols-3 gap-3">
-            <div className="bg-white rounded-2xl border border-slate-200 p-4 text-center">
-              <div className="text-xs font-semibold text-slate-500">Sold Today</div>
-              <div className="text-2xl font-extrabold text-slate-900 mt-1">
+            <div className="bp-card p-4 text-center">
+              <div className="text-xs font-semibold text-slate-500 dark:text-slate-400">Sold Today</div>
+              <div className="text-2xl font-extrabold text-slate-900 dark:text-slate-100 mt-1 tabular-nums">
                 {fmtMoney(soldSummary.total)}
               </div>
             </div>
-            <div className="bg-white rounded-2xl border border-slate-200 p-4 text-center">
-              <div className="text-xs font-semibold text-slate-500">Average</div>
-              <div className="text-2xl font-extrabold text-brand-700 mt-1">
+            <div className="bp-card p-4 text-center">
+              <div className="text-xs font-semibold text-slate-500 dark:text-slate-400">Average</div>
+              <div className="text-2xl font-extrabold text-brand-700 dark:text-indigo-300 mt-1 tabular-nums">
                 {fmtMoney(soldSummary.avg)}
               </div>
             </div>
-            <div className="bg-white rounded-2xl border border-slate-200 p-4 text-center">
-              <div className="text-xs font-semibold text-slate-500">Qty</div>
-              <div className="text-2xl font-extrabold text-slate-900 mt-1">{soldSummary.qty}</div>
+            <div className="bp-card p-4 text-center">
+              <div className="text-xs font-semibold text-slate-500 dark:text-slate-400">Qty</div>
+              <div className="text-2xl font-extrabold text-slate-900 dark:text-slate-100 mt-1 tabular-nums">{soldSummary.qty}</div>
             </div>
           </div>
 
-          <div className="bg-white rounded-2xl border border-slate-200 p-4 space-y-3">
+          <div className="bp-card p-4 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex gap-2 text-xs">
                 {(['ALL', 'FBA', 'FBM'] as const).map((ch) => (
@@ -1165,8 +1173,8 @@ export const ScoutPage: React.FC<ScoutPageProps> = ({
                     onClick={() => setSoldFilterChannel(ch)}
                     className={`px-3 py-1.5 rounded-lg font-semibold ${
                       soldFilterChannel === ch
-                        ? 'bg-brand-600 text-white'
-                        : 'bg-slate-100 text-slate-600'
+                        ? 'bg-brand-600 dark:bg-indigo-500 text-white'
+                        : 'bg-slate-100 text-slate-600 dark:bg-[#1C202E] dark:text-slate-300'
                     }`}
                   >
                     {ch}
@@ -1176,7 +1184,7 @@ export const ScoutPage: React.FC<ScoutPageProps> = ({
               <select
                 value={soldSort}
                 onChange={(e) => setSoldSort(e.target.value as typeof soldSort)}
-                className="rounded-lg border border-slate-200 px-3 py-1.5 text-xs bg-white font-semibold"
+                className="bp-select px-3 py-1.5 text-xs font-semibold"
               >
                 <option value="recent">Sort: Most Recent</option>
                 <option value="price">Sort: Highest Sale Price</option>
@@ -1184,28 +1192,28 @@ export const ScoutPage: React.FC<ScoutPageProps> = ({
               </select>
             </div>
 
-            <div className="divide-y divide-slate-100">
+            <div className="divide-y divide-slate-100 dark:divide-[#202536]">
               {soldSummary.items.map((item) => (
                 <div key={item.id} className="py-3 flex flex-wrap items-center justify-between gap-3">
                   <div className="min-w-0">
-                    <div className="font-semibold text-sm text-slate-900">{item.title}</div>
-                    <div className="text-xs text-slate-500 font-mono">
+                    <div className="font-semibold text-sm text-slate-900 dark:text-slate-100">{item.title}</div>
+                    <div className="text-xs text-slate-500 dark:text-slate-400 font-mono">
                       {item.sku} · {item.channel} {item.condition.replace('USED_', '')} · Order{' '}
                       {item.orderId}
                     </div>
                   </div>
                   <div className="flex items-center gap-4">
-                    <div className="text-right">
-                      <div className="font-bold text-sm text-slate-900">
+                    <div className="text-right tabular-nums">
+                      <div className="font-bold text-sm text-slate-900 dark:text-slate-100">
                         {fmtMoney(item.soldPriceCents)}
                       </div>
-                      <div className="text-xs font-semibold text-emerald-700">
+                      <div className="text-xs font-semibold text-emerald-700 dark:text-emerald-400">
                         +{fmtMoney(item.netProfitCents)} net
                       </div>
                     </div>
                     <button
                       onClick={() => onOpenInKeepa(item.asin)}
-                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold text-brand-700 hover:bg-brand-50"
+                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bp-btn-ghost text-xs font-semibold text-brand-700 dark:text-indigo-300"
                     >
                       <DollarSign className="h-3.5 w-3.5" />
                       view details &gt;

@@ -346,7 +346,91 @@ export interface SoldTodayRecord {
   soldAt: string;
 }
 
+export interface DailySalesPoint {
+  date: string;
+  label: string;
+  revenueCents: number;
+  profitCents: number;
+  units: number;
+}
+
+export interface DashboardSummary {
+  inventoryUnits: {
+    active: number;
+    reserved: number;
+    inbound: number;
+    total: number;
+    activePct: number;
+    reservedPct: number;
+    inboundPct: number;
+  };
+  financials: {
+    totalPriceCents: number;
+    totalPayoutCents: number;
+    avgPriceCents: number;
+    avgPayoutCents: number;
+    todayRevenueCents: number;
+    todayProfitCents: number;
+    todayUnits: number;
+    avgSoldPriceCents: number;
+    recoverableCents: number;
+  };
+  health: {
+    buyBoxWinPct: number;
+    buyBoxWins: number;
+    buyBoxLosses: number;
+    suppressedCount: number;
+    belowPayoutCount: number;
+    highPriceErrors: number;
+    manualLocks: number;
+    openTasks: number;
+  };
+  minMaxReport: {
+    activeSkus: number;
+    minSetCount: number;
+    atMinCount: number;
+    maxSetCount: number;
+    atMaxCount: number;
+  };
+  buyBoxReport: {
+    winCount: number;
+    lostCount: number;
+    noBuyBoxCount: number;
+    winPct: number;
+    lostPct: number;
+    noBuyBoxPct: number;
+  };
+  distribution: {
+    bookPct: number;
+    otherPct: number;
+    fbaPct: number;
+    fbmPct: number;
+    newPct: number;
+    usedPct: number;
+  };
+  ageReport: {
+    avgAgeDaysUnits: number;
+    avgAgeDaysSkus: number;
+    byUnits: { '0-6m': number; '6-12m': number; '12m+': number };
+    bySkus: { '0-6m': number; '6-12m': number; '12m+': number };
+  };
+  asrReport: {
+    avgAsrUnits: number;
+    avgAsrSkus: number;
+    byUnits: { '0-500k': number; '500k-1m': number; '1m-2m': number; '2m+': number };
+    bySkus: { '0-500k': number; '500k-1m': number; '1m-2m': number; '2m+': number };
+  };
+  repricingReport: {
+    lastRepriceAt: string | null;
+    repricesToday: number;
+  };
+  dailySales: DailySalesPoint[];
+  ageBuckets: Record<string, number>;
+  asrBuckets: Record<string, number>;
+}
+
 export interface AppSettings {
+  storeName?: string;
   dataMode: 'demo' | 'hybrid' | 'live';
   offlineDbMode: boolean;
   offlineDbSyncedAt: string;

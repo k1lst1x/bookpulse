@@ -5,6 +5,7 @@ import {
   buildSeedCatalog,
   buildSeedInventory,
   DEFAULT_ALERTS,
+  DEFAULT_DAILY_SALES,
   DEFAULT_REFUND_CLAIMS,
   DEFAULT_REMOVAL_ORDERS,
   DEFAULT_REPRICER_RULES,
@@ -16,6 +17,7 @@ import {
   DEFAULT_TRIGGERS,
   type AppSettings,
   type BookProduct,
+  type DailySalesPoint,
   type DashboardTask,
   type FbaShipmentBatch,
   type InventoryItem,
@@ -49,6 +51,7 @@ export interface WorkspaceState {
   tasks: DashboardTask[];
   scanHistory: ScanHistoryItem[];
   soldToday: SoldTodayRecord[];
+  dailySales: DailySalesPoint[];
 }
 
 export class BookPulseStore {
@@ -150,6 +153,7 @@ export class BookPulseStore {
       tasks: structuredClone(DEFAULT_TASKS),
       scanHistory: structuredClone(DEFAULT_SCAN_HISTORY),
       soldToday: structuredClone(DEFAULT_SOLD_TODAY),
+      dailySales: structuredClone(DEFAULT_DAILY_SALES),
     };
 
     for (const [k, v] of Object.entries(state)) {
@@ -173,6 +177,7 @@ export class BookPulseStore {
       tasks: this.readBucket('tasks') ?? structuredClone(DEFAULT_TASKS),
       scanHistory: this.readBucket('scanHistory') ?? structuredClone(DEFAULT_SCAN_HISTORY),
       soldToday: this.readBucket('soldToday') ?? structuredClone(DEFAULT_SOLD_TODAY),
+      dailySales: this.readBucket('dailySales') ?? structuredClone(DEFAULT_DAILY_SALES),
     };
   }
 

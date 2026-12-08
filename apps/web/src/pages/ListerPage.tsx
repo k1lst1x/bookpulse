@@ -150,10 +150,10 @@ export const ListerPage: React.FC<ListerPageProps> = ({
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl sm:text-2xl font-bold text-slate-900">
+          <h1 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-slate-100">
             Bookz Pro Rapid Lister &amp; FBA Boxing
           </h1>
-          <p className="text-sm text-slate-500">
+          <p className="text-sm text-slate-500 dark:text-slate-400">
             LOCK condition &amp; SKU templates · Live market check · Auto FBA shipment &amp; thermal labels
           </p>
         </div>
@@ -161,8 +161,8 @@ export const ListerPage: React.FC<ListerPageProps> = ({
           onClick={() => setLockedDefaults((l) => !l)}
           className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold border ${
             lockedDefaults
-              ? 'bg-amber-50 border-amber-300 text-amber-800'
-              : 'bg-white border-slate-200 text-slate-700'
+              ? 'bg-amber-50 border-amber-300 text-amber-800 dark:bg-amber-500/15 dark:border-amber-500/30 dark:text-amber-300'
+              : 'bp-btn-ghost'
           }`}
         >
           {lockedDefaults ? <Lock className="h-3.5 w-3.5" /> : <Unlock className="h-3.5 w-3.5" />}
@@ -172,7 +172,7 @@ export const ListerPage: React.FC<ListerPageProps> = ({
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
         {/* Left: Rapid Scan & Listing Form */}
-        <div className="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-5 space-y-4">
+        <div className="lg:col-span-7 bp-card p-5 space-y-4">
           <form
             onSubmit={(e) => {
               e.preventDefault();
@@ -180,19 +180,19 @@ export const ListerPage: React.FC<ListerPageProps> = ({
             }}
             className="flex gap-2"
           >
-            <div className="flex-1 flex items-center bg-slate-100 rounded-xl px-3 py-2 border border-slate-200">
-              <Search className="h-4 w-4 text-slate-400 mr-2" />
+            <div className="flex-1 flex items-center bg-slate-100 dark:bg-[#11141D] rounded-xl px-3 py-2 border border-slate-200 dark:border-[#2A3044]">
+              <Search className="h-4 w-4 text-slate-400 dark:text-slate-500 mr-2" />
               <input
                 type="text"
                 value={scanInput}
                 onChange={(e) => setScanInput(e.target.value)}
                 placeholder="Scan barcode / ISBN / ASIN..."
-                className="w-full bg-transparent text-sm focus:outline-none"
+                className="w-full bg-transparent text-sm text-slate-900 dark:text-slate-100 focus:outline-none"
               />
             </div>
             <button
               type="submit"
-              className="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold"
+              className="px-4 py-2 rounded-xl bg-slate-900 dark:bg-indigo-500 text-white text-xs font-semibold hover:bg-slate-800 dark:hover:bg-indigo-400"
             >
               Load Book
             </button>
@@ -201,15 +201,17 @@ export const ListerPage: React.FC<ListerPageProps> = ({
           <form onSubmit={handlePublish} className="space-y-4 text-xs">
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div>
-                <label className="block font-semibold text-slate-600 mb-1">Fulfillment</label>
-                <div className="flex rounded-xl border border-slate-200 p-0.5">
+                <label className="block font-semibold text-slate-600 dark:text-slate-400 mb-1">Fulfillment</label>
+                <div className="flex rounded-xl border border-slate-200 dark:border-[#2A3044] dark:bg-[#11141D] p-0.5">
                   {(['FBA', 'FBM'] as const).map((ch) => (
                     <button
                       key={ch}
                       type="button"
                       onClick={() => setChannel(ch)}
                       className={`flex-1 py-1.5 rounded-lg font-bold ${
-                        channel === ch ? 'bg-brand-600 text-white' : 'text-slate-600'
+                        channel === ch
+                          ? 'bg-brand-600 dark:bg-indigo-500 text-white'
+                          : 'text-slate-600 dark:text-slate-400'
                       }`}
                     >
                       {ch}
@@ -219,7 +221,7 @@ export const ListerPage: React.FC<ListerPageProps> = ({
               </div>
 
               <div>
-                <label className="block font-semibold text-slate-600 mb-1">Condition</label>
+                <label className="block font-semibold text-slate-600 dark:text-slate-400 mb-1">Condition</label>
                 <select
                   value={condition}
                   onChange={(e) => {
@@ -227,7 +229,7 @@ export const ListerPage: React.FC<ListerPageProps> = ({
                     setCondition(c);
                     setConditionNote(CONDITION_NOTES[c]);
                   }}
-                  className="w-full rounded-xl border border-slate-300 px-3 py-2 bg-white font-semibold"
+                  className="w-full bp-select px-3 py-2 font-semibold"
                 >
                   <option value="NEW">New</option>
                   <option value="USED_LIKE_NEW">Used - Like New</option>
@@ -238,21 +240,21 @@ export const ListerPage: React.FC<ListerPageProps> = ({
               </div>
 
               <div>
-                <label className="block font-semibold text-slate-600 mb-1">Quantity</label>
+                <label className="block font-semibold text-slate-600 dark:text-slate-400 mb-1">Quantity</label>
                 <input
                   type="number"
                   min="1"
                   max="500"
                   value={qty}
                   onChange={(e) => setQty(Math.max(1, parseInt(e.target.value, 10) || 1))}
-                  className="w-full rounded-xl border border-slate-300 px-3 py-2 font-semibold"
+                  className="w-full bp-input px-3 py-2 font-semibold"
                 />
               </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
-              <div>
-                <label className="block font-semibold text-slate-600 mb-1 whitespace-nowrap">
+            <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
+              <div className="sm:col-span-3">
+                <label className="block font-semibold text-slate-600 dark:text-slate-400 mb-1 whitespace-nowrap">
                   List Price ($)
                 </label>
                 <input
@@ -260,11 +262,11 @@ export const ListerPage: React.FC<ListerPageProps> = ({
                   step="0.01"
                   value={listPriceDollars}
                   onChange={(e) => setListPriceDollars(e.target.value)}
-                  className="w-full rounded-xl border border-slate-300 px-3 py-2 font-bold text-slate-900"
+                  className="w-full bp-input px-3 py-2 font-bold"
                 />
               </div>
-              <div>
-                <label className="block font-semibold text-slate-600 mb-1 whitespace-nowrap">
+              <div className="sm:col-span-3">
+                <label className="block font-semibold text-slate-600 dark:text-slate-400 mb-1 whitespace-nowrap">
                   Buy Cost ($)
                 </label>
                 <input
@@ -272,17 +274,17 @@ export const ListerPage: React.FC<ListerPageProps> = ({
                   step="0.01"
                   value={buyCostDollars}
                   onChange={(e) => setBuyCostDollars(e.target.value)}
-                  className="w-full rounded-xl border border-slate-300 px-3 py-2 font-semibold"
+                  className="w-full bp-input px-3 py-2 font-semibold"
                 />
               </div>
-              <div>
-                <label className="block font-semibold text-slate-600 mb-1 whitespace-nowrap">
+              <div className="sm:col-span-6">
+                <label className="block font-semibold text-slate-600 dark:text-slate-400 mb-1 whitespace-nowrap">
                   Repricer Rule
                 </label>
                 <select
                   value={repricerRuleId}
                   onChange={(e) => setRepricerRuleId(e.target.value)}
-                  className="w-full rounded-xl border border-slate-300 px-3 py-2 bg-white truncate"
+                  className="w-full bp-select px-3 py-2"
                 >
                   {snapshot.repricerRules.map((r) => (
                     <option key={r.id} value={r.id}>
@@ -295,16 +297,16 @@ export const ListerPage: React.FC<ListerPageProps> = ({
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block font-semibold text-slate-600 mb-1">Custom SKU Prefix</label>
+                <label className="block font-semibold text-slate-600 dark:text-slate-400 mb-1">Custom SKU Prefix</label>
                 <input
                   type="text"
                   value={skuPrefix}
                   onChange={(e) => setSkuPrefix(e.target.value.toUpperCase())}
-                  className="w-full rounded-xl border border-slate-300 px-3 py-2 font-mono"
+                  className="w-full bp-input px-3 py-2 font-mono"
                 />
               </div>
               <div>
-                <label className="block font-semibold text-slate-600 mb-1">
+                <label className="block font-semibold text-slate-600 dark:text-slate-400 mb-1">
                   {channel === 'FBM' ? 'Shelf / Bin Ticket (Auto-increments)' : 'FBA Batch Target'}
                 </label>
                 <input
@@ -312,14 +314,14 @@ export const ListerPage: React.FC<ListerPageProps> = ({
                   value={channel === 'FBM' ? shelfLocation : activeBatch?.destinationFc ?? 'IND4'}
                   onChange={(e) => setShelfLocation(e.target.value)}
                   disabled={channel === 'FBA'}
-                  className="w-full rounded-xl border border-slate-300 px-3 py-2 font-mono disabled:bg-slate-50"
+                  className="w-full bp-input px-3 py-2 font-mono disabled:bg-slate-50 dark:disabled:bg-[#191D2B] dark:disabled:text-slate-400"
                 />
               </div>
             </div>
 
             {channel === 'FBM' && (
               <div>
-                <label className="block font-semibold text-slate-600 mb-1.5">
+                <label className="block font-semibold text-slate-600 dark:text-slate-400 mb-1.5">
                   Multi-Channel FBM Sync
                 </label>
                 <div className="flex flex-wrap gap-2">
@@ -330,8 +332,8 @@ export const ListerPage: React.FC<ListerPageProps> = ({
                       onClick={() => toggleMarketplace(mp)}
                       className={`px-3 py-1 rounded-full font-semibold border ${
                         marketplaces.includes(mp)
-                          ? 'bg-brand-600 text-white border-brand-600'
-                          : 'bg-white text-slate-600 border-slate-300'
+                          ? 'bg-brand-600 dark:bg-indigo-500 text-white border-brand-600 dark:border-indigo-500'
+                          : 'bp-btn-ghost'
                       }`}
                     >
                       {mp}
@@ -342,21 +344,23 @@ export const ListerPage: React.FC<ListerPageProps> = ({
             )}
 
             <div>
-              <label className="block font-semibold text-slate-600 mb-1">Condition Note</label>
+              <label className="block font-semibold text-slate-600 dark:text-slate-400 mb-1">Condition Note</label>
               <textarea
                 rows={2}
                 value={conditionNote}
                 onChange={(e) => setConditionNote(e.target.value)}
-                className="w-full rounded-xl border border-slate-300 px-3 py-2"
+                className="w-full bp-input px-3 py-2"
               />
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-100">
-              <div className="text-xs">
+            <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-100 dark:border-[#232838]">
+              <div className="text-xs text-slate-600 dark:text-slate-300">
                 Net Payout: <strong>{fmtMoney(feePreview.netPayoutCents)}</strong> · Net Profit:{' '}
                 <strong
                   className={
-                    feePreview.netProfitCents >= 0 ? 'text-emerald-700' : 'text-rose-600'
+                    feePreview.netProfitCents >= 0
+                      ? 'text-emerald-700 dark:text-emerald-400'
+                      : 'text-rose-600 dark:text-rose-400'
                   }
                 >
                   {fmtMoney(feePreview.netProfitCents)} ({feePreview.roiPct}% ROI)
@@ -365,7 +369,7 @@ export const ListerPage: React.FC<ListerPageProps> = ({
               <button
                 type="submit"
                 disabled={submitting}
-                className="px-5 py-2.5 rounded-xl bg-brand-600 text-white font-bold hover:bg-brand-700 disabled:opacity-60"
+                className="px-5 py-2.5 rounded-xl bg-brand-600 dark:bg-indigo-500 text-white font-bold hover:bg-brand-700 dark:hover:bg-indigo-400 disabled:opacity-60"
               >
                 {submitting ? 'Publishing...' : `List ${qty} Unit(s) to ${channel}`}
               </button>
@@ -375,39 +379,39 @@ export const ListerPage: React.FC<ListerPageProps> = ({
 
         {/* Right: Instant Market Insights + FBA Batch Boxing */}
         <div className="lg:col-span-5 space-y-4">
-          <div className="bg-white rounded-2xl border border-slate-200 p-5 space-y-3">
-            <div className="text-xs font-bold uppercase tracking-wider text-slate-400">
+          <div className="bp-card p-5 space-y-3">
+            <div className="text-xs font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
               Instant Market Insights
             </div>
-            <div className="font-bold text-sm text-slate-900">{selectedProduct.title}</div>
+            <div className="font-bold text-sm text-slate-900 dark:text-slate-100">{selectedProduct.title}</div>
             <div className="grid grid-cols-3 gap-2 text-center text-xs">
-              <div className="rounded-xl bg-slate-50 p-2.5 border border-slate-100">
-                <div className="text-slate-400">6mo ASR</div>
-                <div className="font-bold text-slate-900 text-sm">
+              <div className="bp-tile p-2.5">
+                <div className="text-slate-400 dark:text-slate-500">6mo ASR</div>
+                <div className="font-bold text-slate-900 dark:text-slate-100 text-sm">
                   {fmtCompactRank(selectedProduct.asr6m)}
                 </div>
               </div>
-              <div className="rounded-xl bg-slate-50 p-2.5 border border-slate-100">
-                <div className="text-slate-400">Sold Days</div>
-                <div className="font-bold text-brand-700 text-sm">
+              <div className="bp-tile p-2.5">
+                <div className="text-slate-400 dark:text-slate-500">Sold Days</div>
+                <div className="font-bold text-brand-700 dark:text-indigo-300 text-sm">
                   {selectedProduct.soldDays6m}d
                 </div>
               </div>
-              <div className="rounded-xl bg-amber-50 p-2.5 border border-amber-200">
-                <div className="text-amber-700">Amz / Buy Box</div>
-                <div className="font-bold text-amber-900 text-sm">
+              <div className="rounded-xl bg-amber-50 dark:bg-amber-500/10 p-2.5 border border-amber-200 dark:border-amber-500/25">
+                <div className="text-amber-700 dark:text-amber-300">Amz / Buy Box</div>
+                <div className="font-bold text-amber-900 dark:text-amber-200 text-sm">
                   {fmtMoney(selectedProduct.avgBuyBoxNew6mCents)}
                 </div>
               </div>
             </div>
-            <div className="space-y-1 text-xs pt-2 border-t border-slate-100">
+            <div className="space-y-1 text-xs pt-2 border-t border-slate-100 dark:border-[#232838]">
               {selectedProduct.offers.slice(0, 5).map((o) => (
                 <div key={o.id} className="flex justify-between">
-                  <span className="text-slate-700">
+                  <span className="text-slate-700 dark:text-slate-300">
                     {o.channel} · {o.condition.replace('USED_', '')} {o.isBuyBoxWinner && '🏆'}
                     {o.isAmazon && ' (Amazon)'}
                   </span>
-                  <span className="font-bold text-slate-900">
+                  <span className="font-bold text-slate-900 dark:text-slate-100 tabular-nums">
                     {fmtMoney(o.priceCents + o.shippingCents)}
                   </span>
                 </div>
@@ -416,25 +420,25 @@ export const ListerPage: React.FC<ListerPageProps> = ({
           </div>
 
           {activeBatch && (
-            <div className="bg-white rounded-2xl border border-slate-200 p-5 space-y-3">
+            <div className="bp-card p-5 space-y-3">
               <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2 font-bold text-sm text-slate-900">
-                  <Package className="h-4 w-4 text-brand-600" />
+                <div className="flex items-center gap-2 font-bold text-sm text-slate-900 dark:text-slate-100">
+                  <Package className="h-4 w-4 text-brand-600 dark:text-indigo-400" />
                   {activeBatch.name}
                 </div>
-                <span className="px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700 text-[10px] font-bold">
+                <span className="px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700 dark:bg-indigo-500/20 dark:text-indigo-300 text-[10px] font-bold">
                   {activeBatch.items.length} SKUs
                 </span>
               </div>
-              <div className="text-xs text-slate-500">
+              <div className="text-xs text-slate-500 dark:text-slate-400">
                 Destination: {activeBatch.destinationFc}
               </div>
-              <div className="divide-y divide-slate-100 text-xs max-h-56 overflow-y-auto">
+              <div className="divide-y divide-slate-100 dark:divide-[#202536] text-xs max-h-56 overflow-y-auto">
                 {activeBatch.items.map((item, idx) => (
                   <div key={`${item.sku}-${idx}`} className="py-2 flex items-center justify-between gap-2">
                     <div className="min-w-0">
-                      <div className="font-mono font-semibold text-slate-800">{item.sku}</div>
-                      <div className="text-slate-500 truncate">
+                      <div className="font-mono font-semibold text-slate-800 dark:text-slate-200">{item.sku}</div>
+                      <div className="text-slate-500 dark:text-slate-400 truncate">
                         {item.qty}x · {item.title}
                       </div>
                     </div>
@@ -450,7 +454,7 @@ export const ListerPage: React.FC<ListerPageProps> = ({
                           shelfLocation: activeBatch.destinationFc.split(' ')[0],
                         })
                       }
-                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-slate-200 font-semibold hover:bg-slate-50 shrink-0"
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bp-btn-ghost font-semibold shrink-0"
                     >
                       <Printer className="h-3.5 w-3.5" />
                       Label

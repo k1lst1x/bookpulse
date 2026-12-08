@@ -2,9 +2,10 @@ import {
   BOOK_CATEGORIES,
   buildSeedCatalog,
   buildSeedInventory,
-  calculateBookFees,
+  computeDashboardSummary,
   computeSeriesStat,
   DEFAULT_ALERTS,
+  DEFAULT_DAILY_SALES,
   DEFAULT_REFUND_CLAIMS,
   DEFAULT_REMOVAL_ORDERS,
   DEFAULT_REPRICER_RULES,
@@ -20,9 +21,12 @@ import {
   repriceInventoryItem,
   resolveProductByQuery,
   solveFloorPriceForMinPayout,
+  syncInventoryHealthTags,
   type AppSettings,
   type BookCategory,
   type BookProduct,
+  type DailySalesPoint,
+  type DashboardSummary,
   type DashboardTask,
   type DealsQuery,
   type FbaShipmentBatch,
@@ -41,40 +45,7 @@ import {
   type TriggerEvaluation,
 } from '@bookpulse/core';
 
-export interface DashboardSummary {
-  inventoryUnits: {
-    active: number;
-    reserved: number;
-    inbound: number;
-    total: number;
-    activePct: number;
-    reservedPct: number;
-    inboundPct: number;
-  };
-  financials: {
-    totalPriceCents: number;
-    totalPayoutCents: number;
-    avgPriceCents: number;
-    avgPayoutCents: number;
-    todayRevenueCents: number;
-    todayProfitCents: number;
-    todayUnits: number;
-    avgSoldPriceCents: number;
-    recoverableCents: number;
-  };
-  health: {
-    buyBoxWinPct: number;
-    buyBoxWins: number;
-    buyBoxLosses: number;
-    suppressedCount: number;
-    belowPayoutCount: number;
-    highPriceErrors: number;
-    manualLocks: number;
-    openTasks: number;
-  };
-  ageBuckets: Record<string, number>;
-  asrBuckets: Record<string, number>;
-}
+export type { DashboardSummary };
 
 export interface WorkspaceSnapshot {
   settings: AppSettings;
@@ -91,6 +62,7 @@ export interface WorkspaceSnapshot {
   tasks: DashboardTask[];
   scanHistory: ScanHistoryItem[];
   soldToday: SoldTodayRecord[];
+  dailySales: DailySalesPoint[];
   dashboard: DashboardSummary;
   engineKind: 'browser-demo' | 'backend-api';
 }
@@ -103,7 +75,7 @@ export interface ScanResponse {
   previousOrders: SoldTodayRecord[];
 }
 
-const STORAGE_KEY = 'bookpulse_workspace_v1';
+const STORAGE_KEY = 'bookpulse_workspace_v2';
 
 interface PersistedBrowserState {
   settings: AppSettings;
@@ -118,116 +90,7 @@ interface PersistedBrowserState {
   tasks: DashboardTask[];
   scanHistory: ScanHistoryItem[];
   soldToday: SoldTodayRecord[];
-}
-
-function computeDashboard(
-  inventory: InventoryItem[],
-  soldToday: SoldTodayRecord[],
-  settings: AppSettings,
-  refundClaims: RefundClaim[],
-  tasks: DashboardTask[]
-): DashboardSummary {
-  const active = inventory.filter((i) => i.status === 'ACTIVE');
-  const reserved = inventory.reduce((s, i) => s + i.qtyReserved, 0);
-  const inbound = inventory.reduce((s, i) => s + i.qtyInbound, 0);
-  const availableUnits = inventory.reduce((s, i) => s + i.qtyAvailable, 0);
-  const totalUnits = Math.max(1, availableUnits + reserved + inbound);
-
-  let totalPriceCents = 0;
-  let totalPayoutCents = 0;
-  let buyBoxWins = 0;
-  let belowPayoutCount = 0;
-  let highPriceErrors = 0;
-  let suppressedCount = 0;
-  let manualLocks = 0;
-
-  const ageBuckets: Record<string, number> = {
-    '0-30d': 0,
-    '31-90d': 0,
-    '91-180d': 0,
-    '181-365d': 0,
-    '365d+': 0,
-  };
-  const asrBuckets: Record<string, number> = {
-    '<50k': 0,
-    '50k-200k': 0,
-    '200k-600k': 0,
-    '600k-1.5M': 0,
-    '>1.5M': 0,
-  };
-
-  for (const item of active) {
-    const qty = Math.max(1, item.qtyAvailable + item.qtyReserved);
-    const fees = calculateBookFees({
-      salePriceCents: item.currentPriceCents,
-      buyCostCents: item.buyCostCents,
-      weightOz: item.weightOz,
-      channel: item.channel,
-      settings,
-    });
-    totalPriceCents += item.currentPriceCents * qty;
-    totalPayoutCents += fees.netPayoutCents * qty;
-    if (item.holdsBuyBox) buyBoxWins++;
-    if (fees.netPayoutCents < settings.globalPayoutLimitCents) belowPayoutCount++;
-    if (item.currentPriceCents > item.maxPriceCents) highPriceErrors++;
-    if (item.tags.includes('SUPPRESSED_BUY_BOX')) suppressedCount++;
-    if (item.manualPriceLock) manualLocks++;
-
-    if (item.ageDays <= 30) ageBuckets['0-30d'] += qty;
-    else if (item.ageDays <= 90) ageBuckets['31-90d'] += qty;
-    else if (item.ageDays <= 180) ageBuckets['91-180d'] += qty;
-    else if (item.ageDays <= 365) ageBuckets['181-365d'] += qty;
-    else ageBuckets['365d+'] += qty;
-
-    if (item.asr6m < 50_000) asrBuckets['<50k'] += qty;
-    else if (item.asr6m < 200_000) asrBuckets['50k-200k'] += qty;
-    else if (item.asr6m < 600_000) asrBuckets['200k-600k'] += qty;
-    else if (item.asr6m < 1_500_000) asrBuckets['600k-1.5M'] += qty;
-    else asrBuckets['>1.5M'] += qty;
-  }
-
-  const totalSkus = Math.max(1, active.length);
-  const activeUnitCount = availableUnits + reserved;
-  const todayRevenueCents = soldToday.reduce((s, r) => s + r.soldPriceCents, 0);
-  const todayProfitCents = soldToday.reduce((s, r) => s + r.netProfitCents, 0);
-  const recoverableCents = refundClaims
-    .filter((c) => c.status !== 'RECOVERED')
-    .reduce((s, c) => s + c.estimatedRecoveryCents, 0);
-
-  return {
-    inventoryUnits: {
-      active: availableUnits,
-      reserved,
-      inbound,
-      total: availableUnits + reserved + inbound,
-      activePct: Math.round((availableUnits / totalUnits) * 100),
-      reservedPct: Math.round((reserved / totalUnits) * 100),
-      inboundPct: Math.round((inbound / totalUnits) * 100),
-    },
-    financials: {
-      totalPriceCents,
-      totalPayoutCents,
-      avgPriceCents: activeUnitCount > 0 ? Math.round(totalPriceCents / activeUnitCount) : 0,
-      avgPayoutCents: activeUnitCount > 0 ? Math.round(totalPayoutCents / activeUnitCount) : 0,
-      todayRevenueCents,
-      todayProfitCents,
-      todayUnits: soldToday.length,
-      avgSoldPriceCents: soldToday.length > 0 ? Math.round(todayRevenueCents / soldToday.length) : 0,
-      recoverableCents,
-    },
-    health: {
-      buyBoxWinPct: Math.round((buyBoxWins / totalSkus) * 100),
-      buyBoxWins,
-      buyBoxLosses: active.length - buyBoxWins,
-      suppressedCount,
-      belowPayoutCount,
-      highPriceErrors,
-      manualLocks,
-      openTasks: tasks.filter((t) => !t.done).length,
-    },
-    ageBuckets,
-    asrBuckets,
-  };
+  dailySales: DailySalesPoint[];
 }
 
 class LocalDemoStore {
@@ -253,6 +116,7 @@ class LocalDemoStore {
       tasks: structuredClone(DEFAULT_TASKS),
       scanHistory: structuredClone(DEFAULT_SCAN_HISTORY),
       soldToday: structuredClone(DEFAULT_SOLD_TODAY),
+      dailySales: structuredClone(DEFAULT_DAILY_SALES),
     };
   }
 
@@ -260,7 +124,13 @@ class LocalDemoStore {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (!raw) return this.createFreshState();
-      return JSON.parse(raw) as PersistedBrowserState;
+      const parsed = JSON.parse(raw) as Partial<PersistedBrowserState>;
+      const fresh = this.createFreshState();
+      return {
+        ...fresh,
+        ...parsed,
+        dailySales: parsed.dailySales ?? fresh.dailySales,
+      };
     } catch {
       return this.createFreshState();
     }
@@ -279,13 +149,15 @@ class LocalDemoStore {
       ...this.state,
       catalog: this.catalog,
       categories: BOOK_CATEGORIES,
-      dashboard: computeDashboard(
-        this.state.inventory,
-        this.state.soldToday,
-        this.state.settings,
-        this.state.refundClaims,
-        this.state.tasks
-      ),
+      dashboard: computeDashboardSummary({
+        inventory: this.state.inventory,
+        soldToday: this.state.soldToday,
+        dailySalesHistory: this.state.dailySales,
+        repriceAudit: this.state.repriceAudit,
+        settings: this.state.settings,
+        refundClaims: this.state.refundClaims,
+        tasks: this.state.tasks,
+      }),
       engineKind: 'browser-demo',
     };
   }
@@ -364,7 +236,7 @@ class LocalDemoStore {
       input.maxPriceCents ?? Math.max(minPriceCents + 1500, Math.round(input.listPriceCents * 1.8));
     const nowIso = new Date().toISOString();
 
-    const newItem: InventoryItem = {
+    const draftItem: InventoryItem = {
       sku,
       asin: product.asin,
       isbn13: product.isbn13,
@@ -389,10 +261,11 @@ class LocalDemoStore {
       soldDays6m: product.soldDays6m,
       weightOz: product.weightOz,
       holdsBuyBox: false,
-      tags: input.listPriceCents < payoutFloor ? ['BELOW_PAYOUT_LIMIT'] : [],
+      tags: [],
       lastRepricedAt: nowIso,
       listedAt: nowIso,
     };
+    const newItem = syncInventoryHealthTags(draftItem, product, this.state.settings);
     this.state.inventory = [newItem, ...this.state.inventory];
     if (input.channel === 'FBA') {
       const idx = this.state.shipments.findIndex((b) => b.status === 'WORKING');
@@ -412,6 +285,28 @@ class LocalDemoStore {
             },
           ],
         };
+      } else {
+        this.state.shipments = [
+          {
+            id: `FBA-${Math.floor(1000 + Math.random() * 9000)}A`,
+            name: `Auto Shipment Batch (${new Date().toISOString().slice(0, 10)})`,
+            status: 'WORKING',
+            destinationFc: 'IND4 (Indianapolis, IN)',
+            createdAt: nowIso,
+            items: [
+              {
+                sku: newItem.sku,
+                asin: product.asin,
+                isbn13: product.isbn13,
+                title: product.title,
+                condition: input.condition,
+                qty: input.qty,
+                listPriceCents: input.listPriceCents,
+              },
+            ],
+          },
+          ...this.state.shipments,
+        ];
       }
     }
     this.save();
@@ -419,7 +314,12 @@ class LocalDemoStore {
   }
 
   updateInventoryItem(sku: string, patch: Partial<InventoryItem>) {
-    this.state.inventory = this.state.inventory.map((i) => (i.sku === sku ? { ...i, ...patch } : i));
+    this.state.inventory = this.state.inventory.map((i) => {
+      if (i.sku !== sku) return i;
+      const merged = { ...i, ...patch };
+      const product = this.catalog.find((p) => p.asin === merged.asin);
+      return syncInventoryHealthTags(merged, product, this.state.settings);
+    });
     this.save();
   }
 
@@ -459,22 +359,25 @@ class LocalDemoStore {
       return;
     }
 
+    const byAsin = new Map(this.catalog.map((p) => [p.asin, p]));
     this.state.inventory = this.state.inventory.map((item) => {
       if (!skuSet.has(item.sku)) return item;
+      let modified = item;
       if (input.action === 'ASSIGN_RULE' && input.repricerRuleId) {
-        return { ...item, repricerRuleId: input.repricerRuleId };
-      }
-      if (input.action === 'APPLY_MIN_MAX_PCT') {
+        modified = { ...item, repricerRuleId: input.repricerRuleId };
+      } else if (input.action === 'APPLY_MIN_MAX_PCT') {
         const base = Math.max(300, item.buyCostCents);
-        return {
+        modified = {
           ...item,
           minPriceCents: Math.round((base * (input.minPct ?? 125)) / 100),
           maxPriceCents: Math.round((base * (input.maxPct ?? 300)) / 100),
         };
+      } else if (input.action === 'LOCK_PRICE') {
+        modified = { ...item, manualPriceLock: true };
+      } else if (input.action === 'UNLOCK_PRICE') {
+        modified = { ...item, manualPriceLock: false };
       }
-      if (input.action === 'LOCK_PRICE') return { ...item, manualPriceLock: true };
-      if (input.action === 'UNLOCK_PRICE') return { ...item, manualPriceLock: false };
-      return item;
+      return syncInventoryHealthTags(modified, byAsin.get(modified.asin), this.state.settings);
     });
     this.save();
   }
@@ -576,6 +479,10 @@ class LocalDemoStore {
       spApi: { ...this.state.settings.spApi, ...(patch.spApi ?? {}) },
       keepa: { ...this.state.settings.keepa, ...(patch.keepa ?? {}) },
     };
+    const byAsin = new Map(this.catalog.map((p) => [p.asin, p]));
+    this.state.inventory = this.state.inventory.map((item) =>
+      syncInventoryHealthTags(item, byAsin.get(item.asin), this.state.settings)
+    );
     this.save();
   }
 
